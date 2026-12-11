@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { catalog, guides } from '../docs/content'
 import { localizedPath, LOCALES, REPO_URL, UPSTREAM_REPO_URL, type Locale } from './i18n'
-import { LOGO_MARK, LOGO_LETTERS } from './mark'
+import SiteBrand from './SiteBrand.vue'
 import { useSite } from './useSite'
 const { ui, path, doc, link, resource, locale } = useSite()
 const route = useRoute()
@@ -18,12 +18,7 @@ const switchLanguage = (lang: Locale) => ({
   <footer class="border-t border-rail">
     <div class="frame divided grid grid-cols-2 gap-8 px-5 pt-14 pb-10 text-ui sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div class="col-span-2 lg:col-span-1">
-        <a href="https://onemorethink.dev/" aria-label="OneMoreThink">
-          <svg viewBox="0 0 483 347" fill="currentColor" class="h-14" aria-hidden="true">
-            <path v-for="d in LOGO_LETTERS" :key="d" :d="d" />
-            <path v-for="d in LOGO_MARK" :key="d" :d="d" fill-rule="evenodd" />
-          </svg>
-        </a>
+        <SiteBrand footer />
         <p class="mt-4 text-muted-foreground">{{ ui.hero.subtitle }}</p>
       </div>
       <nav v-for="(list, i) in [guides, catalog]" :key="i" class="flex flex-col gap-2">
@@ -40,7 +35,7 @@ const switchLanguage = (lang: Locale) => ({
     </div>
     <div class="border-t border-rail">
       <div class="frame divided flex flex-wrap items-center gap-5 px-5 py-5 text-caption text-faint sm:px-10">
-        <a class="link mr-auto" :href="UPSTREAM_REPO_URL">MIT · Liquid Glass UI © Bilal Abdullah Gürşen</a>
+        <p class="mr-auto">MIT · {{ ui.portBy }} <a class="font-medium whitespace-nowrap text-foreground underline-offset-2 hover:underline" href="https://github.com/onurgultekin">Onur Gültekin</a></p>
         <p class="font-mono">{{ ui.stack }}</p>
         <nav :aria-label="ui.lang.label" class="flex rounded-full border border-border p-0.5">
           <NuxtLink v-for="l in LOCALES" :key="l" :to="switchLanguage(l)" :hreflang="l" :lang="l"

@@ -117,6 +117,7 @@ export const UI = {
       "description": "Features and fixes in each release of the Vue and Nuxt package.",
       "latest": "Latest"
     },
+    "portBy": "Vue & Nuxt port by",
     "stack": "Vue 3 · WebGL2 · UI SDK",
     "notFound": {
       "title": "Page not found",
@@ -241,6 +242,7 @@ export const UI = {
       "description": "Vue ve Nuxt paketinin her sürümündeki yenilikler ve düzeltmeler.",
       "latest": "Güncel sürüm"
     },
+    "portBy": "Vue ve Nuxt’a uyarlayan",
     "stack": "Vue 3 · WebGL2 · UI SDK",
     "notFound": {
       "title": "Sayfa bulunamadı",

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { catalog, pages } from '../src/docs/content.ts'
 import { releases } from '../src/docs/changelog.ts'
-import { docsPath, LOCALES, localizedPath, siteBase } from '../src/site/i18n.ts'
+import { docsPath, iconURL, LOCALES, localizedPath, siteBase } from '../src/site/i18n.ts'
 
 const root = '.output/public'
 const base = siteBase(process.env.NUXT_APP_BASE_URL)
@@ -22,7 +22,9 @@ function verifyHTML(file) {
   const html = read(file)
   assert.doesNotMatch(html, /href="[^"]*(?:\/sponsors|ihh\.org\.tr)|Save Children|navigator\.languages/, file)
   for (const [, url] of html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)) verifyLink(url, file)
-  assert.ok(html.includes('href="' + href('/favicon.svg') + '"'), file)
+  for (const icon of ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png']) {
+    assert.ok(html.includes('href="' + iconURL(base, icon) + '"'), file + ' missing ' + icon)
+  }
   return html
 }
 // Only the static build emits a client fallback for unknown routes.

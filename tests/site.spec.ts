@@ -4,6 +4,7 @@ import { catalog, pages } from '../src/docs/content'
 import { docsPath } from '../src/site/i18n'
 
 const issues = new WeakMap<Page, string[]>()
+const brand = { name: 'Liquid Glass', exact: true }
 test.beforeEach(({ page }) => {
   const errors: string[] = []
   issues.set(page, errors)
@@ -29,10 +30,17 @@ test('landing confirms via keyboard, opens component docs and reveals the actual
   await expect(page.locator('#preview pre')).toHaveText(readFileSync('src/docs/demos/glass-button-clear.vue', 'utf8').trimEnd())
   await page.locator('#preview').getByRole('tab', { name: 'Preview' }).click()
   await expect(page.locator('#preview').getByRole('button', { name: 'Play' })).toBeVisible()
-  await page.locator('footer').getByRole('link', { name: 'Türkçe' }).click()
+  const footer = page.getByRole('contentinfo')
+  await expect(page.getByRole('banner').getByRole('link', brand)).toHaveAttribute('href', '/')
+  await expect(footer.getByRole('link', brand)).toHaveAttribute('href', '/')
+  await expect(footer.getByRole('link', { name: 'Onur Gültekin', exact: true })).toHaveAttribute('href', 'https://github.com/onurgultekin')
+  await footer.getByRole('link', { name: 'Türkçe' }).click()
   await expect(page).toHaveURL(/\/tr\/docs\/button\/?$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr')
   await expect(page.locator('#preview').getByRole('tab', { name: 'Kod', exact: true })).toBeVisible()
+  await footer.getByRole('link', brand).click()
+  await expect(page).toHaveURL(/\/tr\/?$/)
+  await expect(page.getByRole('slider')).toBeVisible()
 })
 
 test('mobile menu, theme persistence and documentation navigation in Turkish', async ({ page }) => {
@@ -50,6 +58,10 @@ test('mobile menu, theme persistence and documentation navigation in Turkish', a
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('main')).toContainText('nuxt-vue-liquid-glass/style.css')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: 'Menü', exact: true }).click()
+  await page.getByRole('dialog').getByRole('link', brand).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page).toHaveURL(/\/tr\/?$/)
 })
 
 test('source registry, Markdown and package download match the local build', async ({ page, request }) => {

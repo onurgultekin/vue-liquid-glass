@@ -13,5 +13,6 @@ export const docsPath = (slug: string) => slug === 'introduction' ? '/docs' : '/
 // NuxtLink adds the router base automatically. Static files and metadata need it explicitly.
 export const siteBase = (base = '/') => base.replace(/\/*$/, '/')
 export const siteURL = (base: string, path: string) => siteBase(base) + path.replace(/^\//, '')
+export const iconURL = (base: string, path = '/favicon.svg') => siteURL(base, path) + '?v=2'
 export const resourceURL = (base: string, path: string, locale: Locale) =>
   siteURL(base, path.startsWith('/r/') ? path : localizedPath(path, locale))

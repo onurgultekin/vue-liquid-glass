@@ -115,6 +115,18 @@ try {
     await expect.poll(() => page.evaluate(() => window.copiedMarkdown)).toBe(body)
   }
 
+  async function checkBrand(home) {
+    for (const region of ['banner', 'contentinfo']) {
+      const brand = page.getByRole(region).getByRole('link', { name: 'Liquid Glass', exact: true })
+      await expect(brand).toHaveAttribute('href', base.pathname + home)
+      const icon = brand.locator('img')
+      await expect(icon).toBeVisible()
+      await expect.poll(() => icon.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true)
+    }
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Onur Gültekin', exact: true }))
+      .toHaveAttribute('href', 'https://github.com/onurgultekin')
+  }
+
   async function resource(path) {
     const response = await page.request.get(url(path))
     expect(response.status(), path).toBe(200)
@@ -131,6 +143,7 @@ try {
   await documentReady('docs')
   await page.locator('#components').getByRole('link', { name: 'Select', exact: true }).click()
   await documentReady('docs/select')
+  await checkBrand('')
   const preview = page.locator('#preview')
   await preview.getByRole('tab', { name: 'Code', exact: true }).click()
   await expect(preview.locator('pre')).toContainText('<script setup lang="ts">')
@@ -158,6 +171,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url('tr/docs/select/'))
   await documentReady('tr/docs/select', 'tr')
+  await checkBrand('tr')
   await page.getByRole('button', { name: 'Menü', exact: true }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Kurulum' }).click()
   await documentReady('tr/docs/installation', 'tr')

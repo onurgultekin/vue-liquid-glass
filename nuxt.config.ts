@@ -4,7 +4,7 @@ import { name, version } from './package.json'
 import tailwindcss from '@tailwindcss/vite'
 import { pages } from './src/docs/content'
 import { headScript } from './src/site/head-script'
-import { docsPath, LOCALES, localizedPath, siteBase, siteURL } from './src/site/i18n'
+import { docsPath, iconURL, LOCALES, localizedPath, siteBase, siteURL } from './src/site/i18n'
 
 const baseURL = siteBase(process.env.NUXT_APP_BASE_URL)
 const archive = name + "-" + version + ".tgz"
@@ -24,8 +24,9 @@ export default defineNuxtConfig({
     head: {
       script: [{ innerHTML: headScript() }],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: siteURL(baseURL, '/favicon.svg') },
-        { rel: 'apple-touch-icon', href: siteURL(baseURL, '/apple-touch-icon.png') },
+        { rel: 'icon', type: 'image/x-icon', sizes: '16x16 32x32 48x48', href: iconURL(baseURL, '/favicon.ico') },
+        { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: iconURL(baseURL) },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: iconURL(baseURL, '/apple-touch-icon.png') },
       ],
       meta: [{ name: 'theme-color', content: '#fbfbfc' }],
     },
