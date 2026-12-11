@@ -35,7 +35,7 @@ export const sections: Record<string, Section[]> = {
   installation: [
     {
       title: t('Install with npm', 'npm ile kur'),
-      body: t('Run this command in your Vue 3.5+ or Nuxt app. The package includes its own utility CSS. The examples also use Tailwind CSS 4 for layout and @lucide/vue for icons.', 'Bu komutu Vue 3.5+ veya Nuxt uygulamanda çalıştır. Pakette bileşenlerin kendi stilleri bulunur. Örneklerdeki ek yerleşim ve simgeler için Tailwind CSS 4 ve @lucide/vue kullanılır.'),
+      body: t('Nuxt is optional. Run this command in your Vue 3.5+ or Nuxt app. The package includes its own utility CSS. The examples also use Tailwind CSS 4 for layout and @lucide/vue for icons.', 'Vue 3.5+ ile paketi kullanmak için Nuxt gerekmez. Bu komutu Vue veya Nuxt uygulamanda çalıştır. Pakette bileşenlerin kendi stilleri bulunur. Örneklerdeki ek yerleşim ve simgeler için Tailwind CSS 4 ve @lucide/vue kullanılır.'),
       file: 'Terminal', code: install,
     },
     {
@@ -50,7 +50,7 @@ export const sections: Record<string, Section[]> = {
     },
     {
       title: t('Local archive option', 'Yerel arşiv seçeneği'),
-      body: t('Download the .tgz file, or build it from the checkout with npm ci and npm pack using Node.js 22.18+ or a newer LTS release. Copy the archive into your app and run this command there.', '.tgz dosyasını indir veya Node.js 22.18+ ile bu deponun kökünde npm ci ve npm pack çalıştır. Arşivi uygulamana kopyala ve bu komutu uygulama klasöründe çalıştır.'),
+      body: t('Download the .tgz file, or build it from the checkout with npm ci and npm pack using Node.js 24.15.0 or later in the 24.x line, or Node.js 26. We tested with Node.js 26.5.0. Copy the archive into your app and run this command there.', '.tgz dosyasını indir veya bu deponun kökünde npm ci ve npm pack çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. Arşivi uygulamana kopyala ve bu komutu uygulama klasöründe çalıştır.'),
       file: 'Terminal', code: installArchive, download: true,
     },
     {

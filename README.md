@@ -8,7 +8,7 @@ A Vue 3 port of [Bilal Abdullah Gürşen’s original React project, Liquid Glas
 
 ## Quick start
 
-Run this command in a Vue 3.5+ or Nuxt project.
+Nuxt is optional. Run this command in a Vue 3.5+ or Nuxt project.
 
 ```sh
 npm install nuxt-vue-liquid-glass@0.1.0
@@ -55,11 +55,11 @@ Vue 3.5+ is the peer dependency. The package installs `@ui-sdk/core` and `@ui-sd
 
 For manual dark mode set `data-theme="dark"` or `class="dark"` on an ancestor. Provide a visible backdrop, such as lines, text or opaque shapes, to reveal refraction. SSR renders the controls with CSS before the WebGL2 layer mounts. Browsers without WebGL2 retain the CSS fallback. Some effects, like a full-page sweep, also depend on browser support for view transitions.
 
-**Local archive option.** Download the `.tgz` from **Docs → Installation**, or run `npm ci` and `npm run archive` at the root of the checkout with Node.js 22.18+ or a newer LTS release. Copy `public/nuxt-vue-liquid-glass-0.1.0.tgz` into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
+**Local archive option.** Download the `.tgz` from **Docs → Installation**, or run `npm ci` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). Copy `public/nuxt-vue-liquid-glass-0.1.0.tgz` into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
 
 ## Hızlı başlangıç
 
-Vue 3.5+ veya Nuxt projenin kökünde aşağıdaki komutu çalıştır.
+Vue 3.5+ ile paketi kullanmak için Nuxt gerekmez. Aşağıdaki komutu Vue veya Nuxt projenin kökünde çalıştır.
 
 ```sh
 npm install nuxt-vue-liquid-glass@0.1.0
@@ -88,9 +88,11 @@ const kaydedildi = ref(false)
 
 Paket gerekli UI SDK bağımlılıklarını kurar ve derlenmiş stilleri içerir. Örneklerdeki ek yerleşim sınıfları için Tailwind CSS 4, simgeler için `@lucide/vue` kullanılır. Bu iki bağımlılık hazır paketi kullanırken isteğe bağlıdır. Koyu tema için bir üst öğeye `data-theme="dark"` veya `class="dark"` ekle. WebGL2 desteklenmediğinde bileşenlerin CSS görünümü korunur.
 
-**Yerel arşiv seçeneği.** **Doküman → Kurulum** sayfasından `.tgz` dosyasını indir veya Node.js 22.18+ ile bu deponun kökünde `npm ci` ve `npm run archive` çalıştır. `public/nuxt-vue-liquid-glass-0.1.0.tgz` dosyasını uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
+**Yerel arşiv seçeneği.** **Doküman → Kurulum** sayfasından `.tgz` dosyasını indir veya bu deponun kökünde `npm ci` ve `npm run archive` çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. `public/nuxt-vue-liquid-glass-0.1.0.tgz` dosyasını uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
 
 ## Development
+
+For a source checkout, use a Node.js version supported by the locked Nuxt 4.7.1 development dependency (`^22.22.3 || ^24.15.0 || >=26.0.0`). We tested with Node.js 26.5.0. These versions apply to building this repository. A Vue application using the prebuilt package does not need Nuxt.
 
 ```sh
 npm ci
