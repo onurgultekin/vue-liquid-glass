@@ -5,7 +5,7 @@ description: Use the Vue 3 Liquid Glass kit in a Vue or Nuxt app. Find live exam
 
 # Liquid Glass for Vue
 
-1. Check for Vue 3.5+ in the consuming application. Install with `npm install nuxt-vue-liquid-glass@0.1.0`. For local testing, run `npm ci`, `npm run typecheck` and `npm run archive` in the kit checkout. Install the generated `public/nuxt-vue-liquid-glass-<version>.tgz` with `npm install <path-to-archive>` in the consuming application. See [README](../../README.md) for both frameworks.
+1. Check for Vue 3.5+ in the consuming application. Install with `npm install nuxt-vue-liquid-glass@0.1.1`. For local testing, run `npm ci`, `npm run typecheck` and `npm run archive` in the kit checkout. Install the generated `public/nuxt-vue-liquid-glass-<version>.tgz` with `npm install <path-to-archive>` in the consuming application. See [README](../../README.md) for both frameworks.
 2. Import `nuxt-vue-liquid-glass/style.css` once in the Vue entry point, or add it to the Nuxt `css` array. Use named imports from `nuxt-vue-liquid-glass`. Use slots for content and `v-model` for controlled values.
 3. Find the relevant component in [the catalog](../../src/docs/content.ts). Its `hero` and `examples` IDs match [Vue filenames](../../src/docs/demos). Use the actual file as the API example. Adapt labels to the page language. The example layouts use Tailwind CSS 4. Icon examples use `@lucide/vue`.
 4. Run `npm run docs` for local Markdown under `public/docs` or `public/tr/docs`. The full guide is `public/llms-full.txt`. For a source-only installation, `public/r/index.json` lists the bundles. Each `public/r/<slug>.json` contains file targets, sources and package dependencies. Preserve relative imports and licensing, and configure Tailwind CSS 4 to scan the copied files.

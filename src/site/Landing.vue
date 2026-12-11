@@ -27,12 +27,17 @@ onMounted(() => {
 onBeforeUnmount(() => { stop?.(); clearTimeout(timer) })
 async function openDocs() {
   const target = link('/docs')
-  const change = async () => { await router.push(target) }
+  const loaded = preloadRouteComponents(target).catch(() => {})
+  const change = async () => {
+    await router.push(target)
+    await nextTick()
+  }
   const pill = slider()
   if (pill) {
-    const work = new Promise<void>(resolve => window.setTimeout(resolve, SWEEP.gather))
+    const work = Promise.all([loaded, new Promise<void>(resolve => window.setTimeout(resolve, SWEEP.gather))])
     if (sweepPage({ ...sweepFrom(pill, LANDING_TURN.from), ...LANDING_TURN, under: null, work, change })) return work
   }
+  await loaded
   window.setTimeout(change, 520)
 }
 </script>
@@ -40,7 +45,7 @@ async function openDocs() {
 <template>
   <main id="main" class="-mt-16">
     <section class="relative overflow-hidden">
-      <div class="frame flex min-h-[max(560px,calc(100svh-var(--band)))] flex-col items-center justify-center px-4 pt-28 pb-20 text-center sm:px-5 sm:pt-32 sm:pb-24">
+      <div class="frame flex min-h-[max(560px,100svh)] bg-background flex-col items-center justify-center px-4 pt-28 pb-20 text-center sm:px-5 sm:pt-32 sm:pb-24">
         <h1 class="font-display text-[46px] leading-none tracking-[-0.015em] text-balance sm:text-[clamp(46px,7.2vw,104px)] sm:whitespace-nowrap">
           <span class="enter -m-6 block p-6 [--d:0.4s]">{{ ui.hero.title }}</span>
         </h1>

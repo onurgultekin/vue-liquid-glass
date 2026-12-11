@@ -246,7 +246,7 @@ export const GlassBadge = defineComponent({
       const { dotColor, className, speed } = props
       const label = props.label ?? glassText(slots.default?.())
       return h('span', { 'data-glass-host': '', class: `pointer-events-none inline-flex h-[22px] w-16 items-center overflow-visible rounded-full bg-[#3291FF] text-xs leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}` }, [
-        h('canvas', { ref: canvasRef, 'aria-hidden': true, style: { position: 'absolute', maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 } }),
+        h('canvas', { ref: canvasRef, 'aria-hidden': true, style: { position: 'absolute', maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0 }),
         h('span', { ref: labelRef, class: 'sr-only' }, label),
         h('span', {
           'aria-hidden': true,

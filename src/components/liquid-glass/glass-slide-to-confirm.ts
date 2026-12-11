@@ -93,6 +93,8 @@ const FILL_BULGE = 0.8
 const FILL_SHOWN = 6
 /** The track's and the fill's shape at rest: their boxes are 8 px taller on both sides, to leave the swell room. */
 const REST = 'inset(8px 0 round 999px)'
+// Reuse this object so Vue leaves the animated clip paths intact on state changes.
+const restStyle = { clipPath: REST }
 /** Holding Space or Enter glides the thumb to the end in this many seconds. */
 const HOLD_SECONDS = 0.9
 /** Milliseconds between two idle nudges. */
@@ -989,9 +991,9 @@ export const GlassSlideToConfirm = defineComponent({
         'data-glass-host': '', 'data-state': state.value, 'data-disabled': disabled ? '' : undefined,
         class: `relative isolate block w-full cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 aria-disabled:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`,
       }, [
-        h('canvas', { ref: canvasRef, 'aria-hidden': true, style: { position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 } }),
+        h('canvas', { ref: canvasRef, 'aria-hidden': true, style: { position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0 }),
         h('span', hidden('track', 'absolute inset-y-0 right-0 left-0'), [
-          h('span', { 'data-glass-slide': 'bed', class: 'absolute inset-x-0 -inset-y-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1]', style: { clipPath: REST } }),
+          h('span', { 'data-glass-slide': 'bed', class: 'absolute inset-x-0 -inset-y-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1]', style: restStyle }),
           h('span', { 'data-glass-slide': 'done', class: `absolute inset-0 rounded-full opacity-0 ${fillClassName}` }),
           h('span', { 'data-glass-slide': 'status', class: 'absolute top-0 right-full flex h-full items-center pr-3 text-neutral-900 opacity-0 dark:text-white' }, [
             h('span', { key: lastStatus, 'data-glass-in': touched.value ? '' : undefined }, lastStatus),
@@ -1005,7 +1007,7 @@ export const GlassSlideToConfirm = defineComponent({
             ]),
           ]) : text,
         ]),
-        h('span', { ...hidden('fill', `absolute -top-1 left-1 overflow-hidden rounded-full ${s.fill} ${fillClassName}`), style: { clipPath: REST } }, [
+        h('span', { ...hidden('fill', `absolute -top-1 left-1 overflow-hidden rounded-full ${s.fill} ${fillClassName}`), style: restStyle }, [
           h('span', { 'data-glass-slide': 'copy', class: `${centered} top-1 ${s.copy}` }, text),
         ]),
         h('span', hidden('thumb', `absolute top-1 left-1 z-40 flex items-center justify-center text-neutral-900 transition-colors duration-150 ${fill ? '[[data-glass-traveling]_&]:text-[color:var(--glass-slide-ink)]' : 'dark:[[data-glass-traveling]_&]:text-white'} [&_svg]:shrink-0 ${s.thumb}`), [

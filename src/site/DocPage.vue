@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from '@lucide/vue'
-import { catalog, guides, pages, type ComponentPage, type Page } from '../docs/content'
+import { ArrowLeft, ArrowRight, FileText } from '@lucide/vue'
+import { catalog, pages, type ComponentPage, type Page } from '../docs/content'
 import { sections, install } from '../docs/guides'
 import { useSite } from './useSite'
 import Preview from './Preview.vue'
@@ -9,9 +9,12 @@ import Download from './Download.vue'
 import CodeBlock from './CodeBlock.vue'
 import InlineText from './InlineText.vue'
 
+import DocsSidebar from './DocsSidebar.vue'
+import TableOfContents from './TableOfContents.vue'
+
 const { archive } = useRuntimeConfig().public
 const props = defineProps<{ page: Page }>()
-const { ui, locale, doc, link, resource } = useSite()
+const { ui, locale, doc, resource } = useSite()
 const entry = computed(() => catalog.find(item => item.slug === props.page.slug))
 const md = computed(() => resource('/docs/' + props.page.slug + '.md'))
 const index = computed(() => pages.indexOf(props.page))
@@ -35,29 +38,24 @@ const tempo = (p: ComponentPage) => p.props.some(row => row.name === 'tempo')
 </script>
 
 <template>
-  <main id="main" class="frame grid min-h-[80vh] grid-cols-1 gap-8 px-4 sm:px-8 lg:grid-cols-[180px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_176px] xl:gap-12">
-    <aside class="sticky top-16 hidden max-h-[calc(100svh-4rem)] self-start overflow-y-auto py-10 lg:block">
-      <nav v-for="(list, i) in [guides, catalog]" :key="i" class="mb-8 flex flex-col gap-0.5">
-        <p class="mb-2 px-3 text-caption font-medium">{{ i ? ui.nav.components : tr ? 'Başlarken' : 'Get started' }}</p>
-        <NuxtLink v-for="item in list" :key="item.slug" :to="doc(item.slug)"
-          class="rounded-lg px-3 py-1.5 text-ui hover:bg-muted" :class="page.slug === item.slug ? 'bg-muted font-medium' : 'link'">
-          {{ item.title[locale] }}
-          <small v-if="item.slug === 'carousel'" class="ml-1 text-faint">{{ ui.code.preview }}</small>
-        </NuxtLink>
-      </nav>
-      <NuxtLink :to="link('/changelog')" class="link block px-3 py-1.5 text-ui">{{ ui.changelog.title }}</NuxtLink>
-      <NuxtLink :to="link('/sponsors')" class="link block px-3 py-1.5 text-ui">{{ ui.nav.sponsors }}</NuxtLink>
-    </aside>
-    <article class="min-w-0 pt-10 pb-20 text-body">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-caption">
-        <span class="font-mono text-muted-foreground">{{ entry?.name ?? ui.nav.docs }}</span>
-        <div class="flex items-center gap-2">
-          <CopyButton :url="md" />
-          <a class="link flex items-center gap-1" :href="md">Markdown <ArrowUpRight :size="13" /></a>
+  <main id="main" class="frame grid min-h-[calc(100dvh-4rem)] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:pl-0 xl:grid-cols-[256px_minmax(0,1fr)_200px] xl:gap-12">
+    <DocsSidebar :slug="page.slug" />
+    <article class="mx-auto w-full max-w-[760px] min-w-0 py-10 text-body md:py-14">
+      <header class="mb-8 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-4">
+          <span class="font-mono text-caption text-faint">{{ entry?.name ?? (tr ? 'Başlarken' : 'Get started') }}</span>
+          <div class="flex items-center gap-1.5">
+            <NuxtLink v-if="prev" :to="doc(prev.slug)" class="meta-link" :aria-label="ui.docs.prev"><ArrowLeft :size="13" /></NuxtLink>
+            <NuxtLink v-if="next" :to="doc(next.slug)" class="meta-link" :aria-label="ui.docs.next"><ArrowRight :size="13" /></NuxtLink>
+          </div>
         </div>
-      </div>
-      <h1 class="page-title">{{ page.title[locale] }}</h1>
-      <p class="mt-4 mb-10 text-lead text-pretty text-muted-foreground"><InlineText :text="page.description[locale]" /></p>
+        <h1 class="font-display text-[40px] leading-[1.05] tracking-[-0.01em]">{{ page.title[locale] }}</h1>
+        <p class="max-w-[60ch] text-lead text-muted-foreground"><InlineText :text="page.description[locale]" /></p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <CopyButton :url="md" class="meta-link" />
+          <a class="meta-link px-2.5" :href="md"><FileText :size="13" /> Markdown</a>
+        </div>
+      </header>
       <template v-if="entry">
         <section id="preview"><Preview :id="entry.hero" :tempo="tempo(entry)" /></section>
         <div class="mt-9 grid gap-6 sm:grid-cols-2">
@@ -105,13 +103,22 @@ const tempo = (p: ComponentPage) => p.props.some(row => row.name === 'tempo')
         </section>
       </template>
       <template v-else>
-        <div v-if="page.slug === 'introduction'" id="components" class="grid gap-x-5 gap-y-9 sm:grid-cols-2">
-          <section v-for="item in catalog" :key="item.slug" class="min-w-0">
+        <p v-if="page.slug === 'introduction'" class="mb-5 text-muted-foreground">{{ tr
+          ? 'Örnekler canlıdır. Bileşenleri burada deneyebilir, ayrıntıları ve Vue kodunu görmek için aşağıdaki bağlantılardan birini açabilirsin.'
+          : 'Try the controls directly in this gallery. Open a component to see its Vue code, installation steps and API.' }}</p>
+        <div v-if="page.slug === 'introduction'" id="components" class="grid grid-flow-dense gap-3 sm:grid-cols-2">
+          <section v-for="item in catalog" :key="item.slug" class="group relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-stage"
+            :class="{ 'sm:col-span-2': item.slug === 'button' || item.slug === 'carousel' }">
             <Preview :id="item.hero" tile />
-            <NuxtLink :to="doc(item.slug)" class="mt-3 flex items-center justify-between font-medium hover:underline">
-              {{ item.title[locale] }} <ArrowUpRight :size="16" />
+            <NuxtLink :to="doc(item.slug)" :aria-label="item.title[locale]" class="group/link relative flex items-end justify-between gap-6 px-7 pt-4 pb-6">
+              <span class="flex min-w-0 flex-col gap-1">
+                <span class="text-[19px] leading-tight font-semibold tracking-[-0.02em]">{{ item.title[locale] }}</span>
+                <span class="max-w-[40ch] text-body-sm leading-snug text-muted-foreground">{{ item.signature[locale] }}</span>
+              </span>
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] transition-[background-color,translate] duration-150 group-hover/link:bg-foreground/[0.11] motion-safe:group-hover/link:translate-x-0.5">
+                <ArrowRight :size="16" />
+              </span>
             </NuxtLink>
-            <p class="mt-1 text-body-sm text-muted-foreground">{{ item.signature[locale] }}</p>
           </section>
         </div>
         <section v-for="(s, i) in sections[page.slug]" :id="'guide-' + i" :key="i" class="mt-10 space-y-4">
@@ -127,11 +134,6 @@ const tempo = (p: ComponentPage) => p.props.some(row => row.name === 'tempo')
         <NuxtLink v-if="next" class="link ml-auto flex items-center gap-2" :to="doc(next.slug)">{{ next.title[locale] }} <ArrowRight :size="16" /></NuxtLink>
       </nav>
     </article>
-    <aside class="sticky top-16 hidden self-start py-12 text-ui xl:block">
-      <h2 class="mb-4 font-medium">{{ ui.docs.onThisPage }}</h2>
-      <a v-for="[hash, title] in toc" :key="hash" class="link mb-3 block" :href="'#' + hash">{{ title }}</a>
-      <a class="link mt-5 flex items-center gap-2" href="#main"><ArrowUp :size="14" /> {{ ui.docs.backToTop }}</a>
-      <NuxtLink :to="link('/sponsors')" class="link mt-8 block border-t border-border pt-6">{{ ui.nav.sponsors }} ↗</NuxtLink>
-    </aside>
+    <TableOfContents :items="toc" />
   </main>
 </template>

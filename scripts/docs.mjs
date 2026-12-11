@@ -3,6 +3,7 @@ import { posix, dirname } from 'node:path'
 import { preProcessFile } from 'typescript'
 import { catalog, pages } from '../src/docs/content.ts'
 import { install, sections } from '../src/docs/guides.ts'
+import { releases } from '../src/docs/changelog.ts'
 import { LOCALES, localizedPath, resourceURL, siteBase, siteURL } from '../src/site/i18n.ts'
 
 const baseURL = siteBase(process.env.NUXT_APP_BASE_URL)
@@ -86,6 +87,6 @@ for (const l of LOCALES) {
   const title = '# Liquid Glass UI · Vue 3 · Nuxt'
   output(path('/llms.txt'), title + '\n\n' + bullets(links))
   output(path('/llms-full.txt'), title + '\n\n' + markdown.join('\n\n---\n\n'))
-  output(path('/changelog.md'), '# v' + version + '\n\n' + (tr ? 'Vue 3 bileşenleri ve iki dilli Nuxt dokümantasyonu.' : 'Vue 3 components and bilingual Nuxt documentation.'))
+  output(path('/changelog.md'), releases.map(r => '# v' + r.version + '\n\n' + bullets(r.changes.map(change => change[l]))).join('\n\n'))
 }
 console.log('Generated ' + items.length + ' registry entries and ' + (LOCALES.length * pages.length) + ' Markdown pages.')

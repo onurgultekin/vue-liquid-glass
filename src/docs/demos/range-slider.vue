@@ -6,7 +6,7 @@ const brightness = ref(40)
 </script>
 
 <template>
-  <div class="w-full max-w-xs">
+  <div class="w-full max-w-sm">
     <RangeSlider v-model="brightness" label="Brightness" start-icon="moon" end-icon="sun" />
   </div>
 </template>

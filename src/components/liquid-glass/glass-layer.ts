@@ -1297,7 +1297,7 @@ export const GlassLayer = defineComponent({
     return () => h('canvas', {
       ref: canvasRef,
       'aria-hidden': true,
-      style: { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 },
+      style: { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0,
     })
   },
 })

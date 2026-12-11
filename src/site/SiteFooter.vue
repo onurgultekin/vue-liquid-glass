@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { catalog, guides } from '../docs/content'
-import { localizedPath, LOCALE_KEY, LOCALES, REPO_URL, UPSTREAM_REPO_URL, type Locale } from './i18n'
+import { localizedPath, LOCALES, REPO_URL, UPSTREAM_REPO_URL, type Locale } from './i18n'
 import { LOGO_MARK, LOGO_LETTERS } from './mark'
 import { useSite } from './useSite'
 const { ui, path, doc, link, resource, locale } = useSite()
-const remember = (lang: Locale) => { try { localStorage.setItem(LOCALE_KEY, lang) } catch {} }
+const route = useRoute()
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
+const switchLanguage = (lang: Locale) => ({
+  path: localizedPath(path.value, lang),
+  query: route.query,
+  hash: mounted.value ? route.hash : '',
+})
 </script>
 
 <template>
@@ -26,7 +33,6 @@ const remember = (lang: Locale) => { try { localStorage.setItem(LOCALE_KEY, lang
       <nav class="flex flex-col gap-2">
         <p class="pb-2 text-caption font-medium">{{ ui.docs.resources }}</p>
         <NuxtLink :to="link('/changelog')" class="link">{{ ui.changelog.title }}</NuxtLink>
-        <NuxtLink :to="link('/sponsors')" class="link">{{ ui.nav.sponsors }}</NuxtLink>
         <a :href="resource('/llms.txt')" class="link">llms.txt</a>
         <a :href="REPO_URL" class="link">{{ ui.nav.github }}</a>
         <a :href="UPSTREAM_REPO_URL" class="link">{{ ui.nav.upstream }}</a>
@@ -37,8 +43,8 @@ const remember = (lang: Locale) => { try { localStorage.setItem(LOCALE_KEY, lang
         <a class="link mr-auto" :href="UPSTREAM_REPO_URL">MIT · Liquid Glass UI © Bilal Abdullah Gürşen</a>
         <p class="font-mono">{{ ui.stack }}</p>
         <nav :aria-label="ui.lang.label" class="flex rounded-full border border-border p-0.5">
-          <NuxtLink v-for="l in LOCALES" :key="l" :to="localizedPath(path, l)" :hreflang="l" :lang="l"
-            class="press rounded-full px-2.5 py-1" active-class="bg-muted text-foreground" @click="remember(l)">{{ ui.lang[l] }}</NuxtLink>
+          <NuxtLink v-for="l in LOCALES" :key="l" :to="switchLanguage(l)" :hreflang="l" :lang="l"
+            class="press rounded-full px-2.5 py-1" active-class="bg-muted text-foreground">{{ ui.lang[l] }}</NuxtLink>
         </nav>
       </div>
     </div>

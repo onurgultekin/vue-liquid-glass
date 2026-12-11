@@ -6,12 +6,14 @@ A Vue 3 port of [Bilal Abdullah Gürşen’s original React project, Liquid Glas
 
 [English](#quick-start) · [Türkçe](#hızlı-başlangıç) · [Development](#development) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+**[0.1.1 release notes](https://onurgultekin.github.io/vue-liquid-glass/changelog/)** · Glass canvases keep their dimensions through Vue updates. Popovers and dropdown menus stay on screen when they change sides. The refreshed demos include the Card backdrop and Slide to Confirm alarm. Opening the code tab preserves your selections.
+
 ## Quick start
 
 Nuxt is optional. Run this command in a Vue 3.5+ or Nuxt project.
 
 ```sh
-npm install nuxt-vue-liquid-glass@0.1.0
+npm install nuxt-vue-liquid-glass@0.1.1
 ```
 
 **Vue** — import the stylesheet once, for example in `src/main.ts`.
@@ -55,14 +57,14 @@ Vue 3.5+ is the peer dependency. The package installs `@ui-sdk/core` and `@ui-sd
 
 For manual dark mode set `data-theme="dark"` or `class="dark"` on an ancestor. Provide a visible backdrop, such as lines, text or opaque shapes, to reveal refraction. SSR renders the controls with CSS before the WebGL2 layer mounts. Browsers without WebGL2 retain the CSS fallback. Some effects, like a full-page sweep, also depend on browser support for view transitions.
 
-**Local archive option.** Download the published `.tgz` from [Installation](https://onurgultekin.github.io/vue-liquid-glass/docs/installation/). To build from source, run `npm ci`, `npm run typecheck` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). The local build writes the archive to `public/`. Copy the archive into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
+**Local archive option.** Download the published `.tgz` from [Installation](https://onurgultekin.github.io/vue-liquid-glass/docs/installation/). To build from source, run `npm ci`, `npm run typecheck` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). The local build writes the archive to `public/`. Copy the archive into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.1.tgz` there.
 
 ## Hızlı başlangıç
 
 Vue 3.5+ ile paketi kullanmak için Nuxt gerekmez. Aşağıdaki komutu Vue veya Nuxt projenin kökünde çalıştır.
 
 ```sh
-npm install nuxt-vue-liquid-glass@0.1.0
+npm install nuxt-vue-liquid-glass@0.1.1
 ```
 
 **Vue** — `src/main.ts` içinde `import 'nuxt-vue-liquid-glass/style.css'` satırını bir kez ekle.
@@ -88,7 +90,7 @@ const kaydedildi = ref(false)
 
 Paket gerekli UI SDK bağımlılıklarını kurar ve derlenmiş stilleri içerir. Örneklerdeki ek yerleşim sınıfları için Tailwind CSS 4, simgeler için `@lucide/vue` kullanılır. Bu iki bağımlılık hazır paketi kullanırken isteğe bağlıdır. Koyu tema için bir üst öğeye `data-theme="dark"` veya `class="dark"` ekle. WebGL2 desteklenmediğinde bileşenlerin CSS görünümü korunur.
 
-**Yerel arşiv seçeneği.** [Kurulum](https://onurgultekin.github.io/vue-liquid-glass/tr/docs/installation/) sayfasından yayımlanan `.tgz` dosyasını indir. Kaynaktan derlemek için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullanarak bu deponun kökünde sırasıyla `npm ci`, `npm run typecheck` ve `npm run archive` çalıştır. Derleme, arşivi `public/` klasörüne yazar. Arşivi uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
+**Yerel arşiv seçeneği.** [Kurulum](https://onurgultekin.github.io/vue-liquid-glass/tr/docs/installation/) sayfasından yayımlanan `.tgz` dosyasını indir. Kaynaktan derlemek için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullanarak bu deponun kökünde sırasıyla `npm ci`, `npm run typecheck` ve `npm run archive` çalıştır. Derleme, arşivi `public/` klasörüne yazar. Arşivi uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.1.tgz` çalıştır.
 
 ## Development
 

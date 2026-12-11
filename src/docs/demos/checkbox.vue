@@ -8,6 +8,6 @@ const remember = ref(true)
 <template>
   <div class="flex flex-col gap-4">
     <Checkbox v-model="remember" label="Remember this device" />
-    <Checkbox label="Circle" shape="circle" />
+    <Checkbox label="Circle" shape="circle" :default-checked="false" />
   </div>
 </template>

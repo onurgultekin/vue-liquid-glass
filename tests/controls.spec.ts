@@ -45,18 +45,26 @@ test('menu supports nested keyboard navigation and persistent checkable items', 
   const stage = await demo(page, 'menu')
   await stage.getByRole('button', { name: 'More' }).click()
   await page.getByRole('menuitem', { name: 'Move to' }).press('ArrowRight')
-  await expect(page.getByRole('menuitem', { name: 'Favourites' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Favourites' })).toBeFocused()
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByRole('menuitem', { name: 'Favourites' })).toBeHidden()
+  await expect(page.getByRole('menuitem', { name: 'Move to' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
-  await page.locator('[data-demo="glass-menu-options"]').getByRole('button', { name: 'View' }).click()
-  const check = page.getByRole('menuitemcheckbox', { name: 'Show sidebar' })
+  const view = page.locator('[data-demo="glass-menu-options"]').getByRole('button', { name: 'View' })
+  await view.click()
+  const check = page.getByRole('menuitemcheckbox', { name: 'Sidebar' })
   await expect(check).toBeChecked()
   await check.click()
   await expect(check).not.toBeChecked()
-  await page.getByRole('menuitemradio', { name: 'Grid' }).click()
-  await expect(page.getByRole('menuitemradio', { name: 'Grid' })).toBeChecked()
+  const date = page.getByRole('menuitemradio', { name: 'Date modified' })
+  await date.click()
+  await expect(date).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await view.click()
+  await expect(check).not.toBeChecked()
+  await expect(date).toBeChecked()
 })
 
 test('dropdown closes after selecting an action', async ({ page }) => {
@@ -100,16 +108,16 @@ test('dialog handles Escape, form submission, focus return and alert outside cli
   await expect(alert).toBeHidden()
 })
 
-test('input validates, clears, restores the caret and submits', async ({ page }) => {
+test('input validates missing and invalid emails, then submits', async ({ page }) => {
   const stage = await demo(page, 'input')
   const input = stage.getByRole('textbox')
   const submit = stage.getByRole('button', { name: 'Subscribe' })
   await submit.click()
   await expect(stage.locator('[aria-hidden="true"]').getByText('Enter your email address.').first()).toBeVisible()
-  await input.fill('name@example.org')
-  await stage.getByRole('button', { name: 'Clear' }).click()
+  await input.fill('invalid')
+  await submit.click()
+  await expect(stage.locator('[aria-hidden="true"]').getByText('Enter a valid email address.').first()).toBeVisible()
   await expect(input).toBeFocused()
-  await expect(input).toHaveValue('')
   await input.fill('name@example.org')
   await submit.click()
   await expect(stage.getByRole('button', { name: 'Subscribed' })).toBeVisible()
@@ -141,7 +149,9 @@ test('date reel steps by five minutes, then reflects a parent update', async ({ 
   await expect(minute).toHaveAttribute('aria-valuenow', '5')
   await stage.getByRole('button', { name: 'In an hour' }).click()
   await expect(minute).toHaveAttribute('aria-valuenow', '0')
-  await expect(stage.locator('[data-reel="hour"] input')).toHaveAttribute('aria-valuenow', '10')
+  await expect(stage.locator('p[aria-live]')).not.toBeEmpty()
+  await stage.getByRole('button', { name: 'Tomorrow, 9:00' }).click()
+  await expect(stage.locator('[data-reel="hour"] input')).toHaveAttribute('aria-valuenow', '9')
 })
 
 test('toast pile expands and clears', async ({ page }) => {
@@ -191,7 +201,7 @@ test('split menu uses its button group as the anchor', async ({ page }) => {
 
 test('inline dialog stays in its frame and closes with Command-period', async ({ page }) => {
   const stage = await demo(page, 'dialog', 'glass-dialog-inline')
-  await stage.getByRole('button', { name: 'Share This Album' }).click()
+  await stage.getByRole('button', { name: 'Share album' }).click()
   const dialog = stage.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await expect(dialog).toHaveCSS('position', 'absolute')
@@ -214,4 +224,139 @@ test('without WebGL, the frosted select remains operable', async ({ page }) => {
   await expect(page.locator('[data-glass-popup][data-glass-off]')).toBeVisible()
   await page.getByRole('option', { name: 'Express' }).click()
   await expect(trigger).toContainText('Express')
+})
+
+test('menu glass follows a close reversed in flight, then hands focus back from a hovered submenu', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const stage = await demo(page, 'menu')
+  const trigger = stage.getByRole('button', { name: 'More' })
+  await trigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(trigger).toHaveAttribute('data-glass-ready', '')
+  const box = (await trigger.boundingBox())!
+  const open = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  // Sample the moving surface, not just aria-expanded. A reset of canvas width or
+  // height on a Vue update makes the spring run invisibly until the next resize.
+  const trace = await trigger.evaluateHandle(button => {
+    const frames: { closing: boolean; alpha: number; zoom: number; edge: string; width: number }[] = []
+    const started = performance.now()
+    const record = () => {
+      const popup = document.querySelector<HTMLElement>('[data-glass-popup]')
+      const list = popup?.querySelector<HTMLElement>('[data-glass-list]')
+      const canvas = popup?.querySelector('canvas')
+      const edge = popup?.querySelector<HTMLElement>('[data-glass-card-shadow]')?.style.inset
+      if (popup && list && canvas && edge) {
+        const style = getComputedStyle(list)
+        frames.push({
+          closing: popup.hasAttribute('data-ending-style'), alpha: Number(style.opacity),
+          zoom: parseFloat(style.scale), edge, width: canvas.offsetWidth,
+        })
+      }
+      if (button.isConnected && performance.now() - started < 7500 && (popup || !frames.length)) requestAnimationFrame(record)
+    }
+    requestAnimationFrame(record)
+    return frames
+  })
+  const popup = page.locator('[data-glass-popup]')
+  const list = popup.locator('[data-glass-list]')
+  await open()
+  await expect(list).toHaveCSS('opacity', '1')
+  await page.mouse.click(1, 180)
+  await page.waitForFunction(() => {
+    const popup = document.querySelector<HTMLElement>('[data-glass-popup][data-ending-style]')
+    return popup && popup.style.getPropertyValue('--glass-out') === '0.000'
+  })
+  await open()
+  await expect(list).toHaveCSS('opacity', '1')
+  await expect(list).toHaveCSS('scale', '1')
+  const frames = await trace.jsonValue()
+  const closing = frames.filter(frame => frame.closing)
+  expect(closing.length).toBeGreaterThan(0)
+  expect(new Set(frames.map(frame => frame.edge)).size).toBeGreaterThan(4)
+  expect(frames.some(frame => frame.alpha > 0 && frame.alpha < 1)).toBe(true)
+  expect(frames.some(frame => frame.zoom > 1.01)).toBe(true)
+  expect(frames.every(frame => frame.width > 0)).toBe(true)
+  await trace.dispose()
+  await page.getByRole('menuitem', { name: 'Move to' }).hover()
+  const archive = page.getByRole('menuitem', { name: 'Archive' })
+  await expect(archive).toBeVisible()
+  await archive.hover()
+  await expect(archive).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(archive).toBeHidden()
+  // UI SDK restores focus to the parent menu, then its trigger on a second Escape.
+  await expect(popup).toHaveAttribute('data-slot', 'menu-content')
+  await expect(popup).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Move to' })).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('Escape')
+  await expect(popup).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(trigger).not.toHaveAttribute('data-glass-morphing', '')
+})
+
+test('all four menu directions align with the corresponding edge and close repeatedly', async ({ page }) => {
+  const stage = await demo(page, 'menu', 'glass-menu-sides')
+  await stage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  for (const [label, side] of [['above', 'top'], ['to the left', 'left'], ['to the right', 'right'], ['below', 'bottom']]) {
+    const trigger = stage.getByRole('button', { name: 'Open ' + label })
+    await trigger.click()
+    const panel = page.locator('[data-glass-popup]')
+    await expect(panel).toHaveAttribute('data-side', side)
+    await expect(panel.locator('[data-glass-list]')).toHaveCSS('opacity', '1')
+    await expect(panel.locator('canvas')).toBeVisible()
+    const a = (await trigger.boundingBox())!
+    const b = (await panel.boundingBox())!
+    const gap = side === 'top' ? a.y - b.y - b.height : side === 'bottom' ? b.y - a.y - a.height
+      : side === 'left' ? a.x - b.x - b.width : b.x - a.x - a.width
+    expect(Math.abs(gap - 8)).toBeLessThan(2)
+    await page.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
+  }
+})
+
+test('a centered popover stays reachable when its trigger is against either viewport edge', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const stage = await demo(page, 'popover')
+  const trigger = stage.locator('[data-slot="popover-trigger"]')
+  for (const edge of [665, 92]) {
+    await trigger.evaluate((el, position) => {
+      window.scrollBy({ top: el.getBoundingClientRect().top - position, behavior: 'instant' })
+    }, edge)
+    await trigger.click()
+    const panel = page.locator('[data-glass-popup]')
+    await expect(panel.locator('[data-glass-list]')).toHaveCSS('opacity', '1')
+    const rect = (await panel.boundingBox())!
+    expect(rect.y).toBeGreaterThanOrEqual(7)
+    expect(rect.y + rect.height).toBeLessThanOrEqual(713)
+    const action = edge > 300 ? 'Tomorrow morning' : 'In an hour'
+    await page.getByRole('button', { name: action }).click()
+    await expect(panel).toHaveCount(0)
+    await expect(trigger).toHaveAccessibleName(action)
+    await expect(trigger.locator('canvas')).toBeVisible()
+  }
+})
+
+test('alert previews remember suppression and return the selected result', async ({ page }) => {
+  const stage = await demo(page, 'dialog', 'glass-dialog-alert')
+  await stage.getByRole('button', { name: 'Empty Trash' }).click()
+  const alert = page.getByRole('alertdialog')
+  await alert.getByRole('checkbox', { name: 'Don’t ask again' }).click()
+  await alert.getByRole('button', { name: 'Empty Trash' }).click()
+  await expect(alert).toBeHidden()
+  await stage.getByRole('button', { name: 'Put them back' }).click()
+  await stage.getByRole('button', { name: 'Empty Trash' }).click()
+  await expect(stage.getByRole('button', { name: 'Put them back' })).toBeVisible()
+  const draft = page.locator('[data-demo="glass-dialog-stack"]')
+  await draft.getByRole('button', { name: 'Close Draft' }).click()
+  await alert.getByRole('button', { name: 'Don’t Save' }).click()
+  await expect(draft.getByRole('button', { name: 'Closed without saving' })).toBeVisible()
+})
+
+test('toaster custom slot carries the sender and reply action', async ({ page }) => {
+  const stage = await demo(page, 'toast', 'glass-toast-custom')
+  await stage.getByRole('button', { name: 'New message' }).click()
+  const toast = page.locator('[data-glass-toast][data-front]')
+  await expect(toast).toContainText('Hollis Grant')
+  await expect(toast).toContainText('HG')
+  await toast.getByRole('button', { name: 'Reply' }).click()
+  await expect(stage.getByText('Replying to Hollis Grant')).toBeVisible()
 })

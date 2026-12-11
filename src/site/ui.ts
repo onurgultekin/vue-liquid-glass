@@ -5,7 +5,6 @@ export const UI = {
       "docs": "Docs",
       "components": "Components",
       "ai": "For AI",
-      "sponsors": "Sponsors",
       "github": "Vue and Nuxt · GitHub",
       "upstream": "Original React project · GitHub",
       "stars": "stars",
@@ -16,10 +15,6 @@ export const UI = {
       "whatsNew": "What's new",
       "allComponents": "All components",
       "llms": "Plain text for language models"
-    },
-    "band": {
-      "text": "Save Children",
-      "label": "Save Children: donate to Gaza through IHH (opens in a new tab)"
     },
     "lang": {
       "label": "Language",
@@ -119,12 +114,8 @@ export const UI = {
     },
     "changelog": {
       "title": "Changelog",
+      "description": "Features and fixes in each release of the Vue and Nuxt package.",
       "latest": "Latest"
-    },
-    "sponsors": {
-      "title": "Sponsors",
-      "description": "Bilal Gürşen builds the original Liquid Glass UI. The links here support that project.",
-      "cta": "Sponsor on GitHub"
     },
     "stack": "Vue 3 · WebGL2 · UI SDK",
     "notFound": {
@@ -138,7 +129,6 @@ export const UI = {
       "docs": "Doküman",
       "components": "Bileşenler",
       "ai": "Yapay zekâ",
-      "sponsors": "Sponsorlar",
       "github": "Vue ve Nuxt · GitHub",
       "upstream": "Orijinal React projesi · GitHub",
       "stars": "yıldız",
@@ -149,10 +139,6 @@ export const UI = {
       "whatsNew": "Yenilikler",
       "allComponents": "Tüm bileşenler",
       "llms": "Dil modelleri için düz metin"
-    },
-    "band": {
-      "text": "Çocukları kurtar",
-      "label": "Çocukları kurtar: İHH üzerinden Gazze'ye bağış yap (yeni sekmede açılır)"
     },
     "lang": {
       "label": "Dil",
@@ -252,12 +238,8 @@ export const UI = {
     },
     "changelog": {
       "title": "Sürüm notları",
+      "description": "Vue ve Nuxt paketinin her sürümündeki yenilikler ve düzeltmeler.",
       "latest": "Güncel sürüm"
-    },
-    "sponsors": {
-      "title": "Sponsorlar",
-      "description": "Orijinal Liquid Glass UI, Bilal Gürşen tarafından geliştiriliyor. Bu bağlantılar orijinal projeyi destekler.",
-      "cta": "GitHub'da sponsor ol"
     },
     "stack": "Vue 3 · WebGL2 · UI SDK",
     "notFound": {

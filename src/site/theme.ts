@@ -51,8 +51,6 @@ export const warmTheme = () => void sweep().catch(() => {})
 export function turnTheme(t: Theme, control: Element) {
   sweep().then(
     ({ sweepFrom, sweepPage }) => {
-      // (The whole reach of a lean, not one cut short of the band above the header: the lean is
-      // kept under that band by `above`, and lasts too briefly to matter to it otherwise.)
       // The page leans in towards the switch itself, as in glimm's demo (`center` gives its
       // middle), not towards the top of the screen its band comes from.
       const { at, keep, above } = sweepFrom(control, 'center')

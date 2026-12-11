@@ -116,6 +116,11 @@ const CSS = `
 ${TEMPO_CSS}
 ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inherits:false}`).join('\n')}
 [data-glass-popup]{isolation:isolate;overflow:visible!important;background:transparent}
+/* The SDK positions the untransformed box. Keep 8px at both viewport edges when
+   centering would move a choice off screen. --available-height excludes the near gutter. */
+[data-glass-popup].glass-over-center{position-try-fallbacks:none!important;--glass-center:min(50% + var(--anchor-height) * .5,100dvh - var(--available-height,0px) - 16px)}
+[data-glass-popup].glass-over-center[data-side=bottom]{translate:0 calc(-1 * var(--glass-center))}
+[data-glass-popup].glass-over-center[data-side=top]{translate:0 var(--glass-center)}
 [data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);border:1px solid rgb(0 0 0 / .1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 :is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}
 [data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:var(--glass-out,0)}
@@ -1624,8 +1629,7 @@ export type GlassPopupFrom = 'top' | 'bottom'
  * of its own height. Always with a transform: UI SDK places the box as if it had none, while a
  * margin it would take for its own error and undo the moment the control moves (a hover's swell).
  */
-export const OVER_CENTER =
-  '[position-try-fallbacks:none]! data-[side=bottom]:-translate-y-1/2 data-[side=top]:translate-y-1/2 data-[side=bottom]:[transform:translateY(calc(var(--anchor-height)*-0.5))] data-[side=top]:[transform:translateY(calc(var(--anchor-height)*0.5))]'
+export const OVER_CENTER = 'glass-over-center'
 
 /**
  * The popup a control inside may anchor: GlassDropdownMenu provides it, and a GlassButtonGroup

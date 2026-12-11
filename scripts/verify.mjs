@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { catalog, pages } from '../src/docs/content.ts'
+import { releases } from '../src/docs/changelog.ts'
 import { docsPath, LOCALES, localizedPath, siteBase } from '../src/site/i18n.ts'
 
 const root = '.output/public'
@@ -19,6 +20,7 @@ function verifyLink(url, source) {
 }
 function verifyHTML(file) {
   const html = read(file)
+  assert.doesNotMatch(html, /href="[^"]*(?:\/sponsors|ihh\.org\.tr)|Save Children|navigator\.languages/, file)
   for (const [, url] of html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)) verifyLink(url, file)
   assert.ok(html.includes('href="' + href('/favicon.svg') + '"'), file)
   return html
@@ -33,9 +35,16 @@ const archive = '/' + name + '-' + version + '.tgz'
 assert.ok(statSync(root + archive).size > 1024, archive)
 for (const l of LOCALES) {
   const path = url => localizedPath(url, l)
+  assert.ok(!existsSync(root + path('/sponsors/index.html')), 'Unexpected sponsor page')
   const llms = read(path('/llms.txt'))
   const full = read(path('/llms-full.txt'))
-  for (const [, url] of full.matchAll(/(?:\]\(|^)(\/(?!\/)[^\s)]+)/gm)) verifyLink(url, path('/llms-full.txt'))
+  const history = read(path('/changelog.md'))
+  const changes = read(path('/changelog/index.html'))
+  for (const release of releases) {
+    for (const change of release.changes) assert.ok(history.includes(change[l]) && changes.includes(change[l]), release.version)
+  }
+  const prose = full.replace(/^```[^]*?^```$/gm, '')
+  for (const [, url] of prose.matchAll(/(?:\]\(|^)(\/(?!\/)[^\s)]+)/gm)) verifyLink(url, path('/llms-full.txt'))
   for (const p of pages) {
     const url = path(docsPath(p.slug))
     const html = verifyHTML(url + '/index.html')
@@ -51,7 +60,7 @@ for (const l of LOCALES) {
     if (p.hero) assert.ok(html.includes('data-demo="' + p.hero + '"'), url)
     if (p.slug === 'installation') assert.ok(html.includes('href="' + href(archive) + '"'), url)
   }
-  for (const slug of ['/', '/sponsors', '/changelog']) {
+  for (const slug of ['/', '/changelog']) {
     assert.ok(verifyHTML(path(slug).replace(/\/$/, '') + '/index.html').includes('<h1'), slug)
   }
 }

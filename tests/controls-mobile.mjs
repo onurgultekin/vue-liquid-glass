@@ -24,10 +24,13 @@ try {
     return stage
   }
   const input = await visit('input')
-  await input.getByRole('textbox').fill('name@example.org')
-  await input.getByRole('button', { name: 'Clear' }).tap()
-  await expect(input.getByRole('textbox')).toHaveValue('')
+  const submit = input.getByRole('button', { name: 'Subscribe' })
+  await submit.tap()
   await expect(input.getByRole('textbox')).toBeFocused()
+  await expect(input.locator('[aria-hidden="true"]').getByText('Enter your email address.').first()).toBeVisible()
+  await input.getByRole('textbox').fill('name@example.org')
+  await submit.tap()
+  await expect(input.getByRole('button', { name: 'Subscribed' })).toBeVisible()
 
   const dialog = await visit('dialog')
   await dialog.getByRole('button', { name: 'Spring launch' }).tap()
@@ -35,6 +38,17 @@ try {
   await expect(sheet).toBeVisible()
   await sheet.getByRole('button', { name: 'Cancel' }).tap()
   await expect(sheet).toBeHidden()
+
+  const menu = await visit('menu')
+  const more = menu.getByRole('button', { name: 'More' })
+  await more.tap()
+  await page.getByRole('menuitem', { name: 'Move to' }).tap()
+  await page.getByRole('menuitem', { name: 'Favourites' }).tap()
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await more.tap()
+  await page.getByRole('menuitem', { name: 'Download' }).tap()
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
 
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
@@ -49,7 +63,7 @@ try {
   await page.getByRole('option', { name: 'Express' }).tap()
   await expect(trigger).toContainText('Express')
   expect(errors).toEqual([])
-  console.log('Mobile WebKit passed input, dialog, select fallback, touch and hydration checks.')
+  console.log('Mobile WebKit passed input, dialog, nested menu, select fallback, touch and hydration checks.')
 } finally {
   await browser.close()
 }

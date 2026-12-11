@@ -4,7 +4,6 @@ export const LOCALES = ['en', 'tr'] as const
 export type Locale = (typeof LOCALES)[number]
 export type L = Record<Locale, string>
 export const DEFAULT_LOCALE = 'en'
-export const LOCALE_KEY = 'liquid-glass-locale'
 export const THEME_KEY = 'liquid-glass-theme'
 export const ENTERED_KEY = 'liquid-glass-entered'
 export const localizedPath = (path: string, locale: Locale) =>

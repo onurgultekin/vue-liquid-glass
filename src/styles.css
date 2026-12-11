@@ -37,8 +37,6 @@
 /* Site tokens. The glass reads its surface from the nearest opaque background, so
    previews just sit on --stage. Every text token clears 4.5:1 on the surfaces it is used on. */
 :root {
-  /* Height of the band above the header (site/gaza-band.tsx; on the landing page only). */
-  --band: 2.25rem;
   --background: #fbfbfc;
   --foreground: #0b0b0c;
   --muted: #f3f3f5;
@@ -224,44 +222,6 @@
   pointer-events: none;
 }
 
-/* ── The band above the header (site/gaza-band.tsx) ─────────────────────────
-   The track is two equal halves and rewinds after travelling one. It pauses under the
-   pointer or keyboard focus. The window fades the text out at both ends (--edge wide) and
-   the progressive blur layers sit on top of that. Reduced motion: no run, no blur, one
-   centred message. */
-@keyframes band-run {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.band-window {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-}
-.band-track {
-  animation: band-run 48s linear infinite;
-}
-.band:focus-visible .band-track {
-  animation-play-state: paused;
-}
-@media (hover: hover) and (pointer: fine) {
-  .band:hover .band-track {
-    animation-play-state: paused;
-  }
-}
-.band-still {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .band-window,
-  .band-blur {
-    display: none;
-  }
-  .band-still {
-    display: flex;
-  }
-}
-
 /* ── Entrance ───────────────────────────────────────────────────────────────
    Pure CSS so it runs before hydration. Once per session: the head script and the
    landing page set <html data-entered>, which turns it off. */
@@ -345,4 +305,47 @@
     @apply text-muted-foreground transition-colors hover:text-foreground;
   }
   .page-title { @apply font-display text-[36px] leading-tight tracking-tight sm:text-5xl }
+}
+
+@layer components {
+  .dock-item {
+    @apply press relative z-10 flex h-8 items-center gap-1 rounded-full px-3.5 text-ui whitespace-nowrap text-muted-foreground hover:text-foreground aria-expanded:text-foreground;
+  }
+  .dock-item.active { @apply font-medium text-foreground }
+  .dock-link { @apply flex flex-col gap-1 rounded-lg px-3 py-2.5 transition-colors duration-100 hover:bg-muted hover:duration-0 }
+  .sheet-link {
+    @apply flex h-11 items-center justify-between gap-3 rounded-lg px-3 text-body transition-colors duration-150 hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium;
+  }
+}
+html:has(.mobile-sheet[open]) { overflow: hidden }
+.dock-highlight {
+  transition: translate 220ms var(--ease-drawer), width 220ms var(--ease-drawer), opacity 150ms var(--ease-drawer);
+}
+.dock-highlight.instant { transition-property: opacity }
+.docs-panel-enter-active { transition: opacity 180ms var(--ease-out), scale 180ms var(--ease-out) }
+.docs-panel-leave-active { transition: opacity 120ms var(--ease-out), scale 120ms var(--ease-out); pointer-events: none }
+.docs-panel-enter-from, .docs-panel-leave-to { opacity: 0; scale: 0.98 }
+.mobile-sheet-enter-active, .mobile-sheet-leave-active {
+  transition-property: translate, filter, opacity;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-out);
+}
+.mobile-sheet-leave-active { transition-duration: 150ms }
+.mobile-sheet-enter-from, .mobile-sheet-leave-to { opacity: 0; translate: 0 -12px; filter: blur(4px) }
+@media (prefers-reduced-motion: reduce) {
+  .dock-highlight, .docs-panel-enter-active, .docs-panel-leave-active, .mobile-sheet-enter-active, .mobile-sheet-leave-active {
+    transition: opacity 150ms ease-out;
+  }
+  .docs-panel-enter-from, .docs-panel-leave-to, .mobile-sheet-enter-from, .mobile-sheet-leave-to { translate: none; scale: none; filter: none }
+}
+
+/* Examples inherit the same text metrics as a standalone Vue app. */
+.demo-stage, .tile-stage { font-size: 1rem; line-height: 1.5 }
+.demo-stage:has(> [data-bleed]:not([data-bleed=y])),
+.tile-stage:has(> [data-bleed]:not([data-bleed=y])) { padding-inline: 0 }
+.demo-stage:has(> [data-bleed=y]) { padding-block: 0 }
+@layer components {
+  .meta-link {
+    @apply press inline-flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-md border border-border text-caption text-muted-foreground hover:bg-muted hover:text-foreground;
+  }
 }

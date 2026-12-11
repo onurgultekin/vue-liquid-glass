@@ -132,7 +132,7 @@ try {
   await page.locator('#components').getByRole('link', { name: 'Select', exact: true }).click()
   await documentReady('docs/select')
   const preview = page.locator('#preview')
-  await preview.getByRole('button', { name: 'Code', exact: true }).click()
+  await preview.getByRole('tab', { name: 'Code', exact: true }).click()
   await expect(preview.locator('pre')).toContainText('<script setup lang="ts">')
   await expect(preview.locator('pre')).toContainText('<GlassSelect v-model=')
 
@@ -152,7 +152,7 @@ try {
   await copyPage('Copy page', 'docs/select.md')
   await page.locator('footer a[hreflang="tr"]').click()
   await documentReady('tr/docs/select', 'tr')
-  await expect(preview.getByRole('button', { name: 'Kod', exact: true })).toBeVisible()
+  await expect(preview.getByRole('tab', { name: 'Kod', exact: true })).toBeVisible()
   await expect(page.locator('article a[href$="select.md"]')).toHaveAttribute('href', base.pathname + 'tr/docs/select.md')
   await copyPage('Sayfayı kopyala', 'tr/docs/select.md')
   await page.setViewportSize({ width: 390, height: 844 })
@@ -182,14 +182,18 @@ try {
   await page.reload()
   await documentReady('docs/installation')
 
-  // A fresh mobile visit in Turkish should keep its subpath, query and fragment.
+  // A Turkish browser opens English URLs in English until the visitor chooses Turkish.
   const phone = await openPage({ locale: 'tr-TR', isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } })
   const deep = 'docs/select/?langtest=1#preview'
-  await phone.goto(url(deep), { waitUntil: 'commit' })
-  await expect(phone).toHaveURL(url('tr/' + deep))
+  await phone.goto(url(deep))
+  await expect(phone).toHaveURL(url(deep))
+  await expect(phone.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(phone.locator('style[data-glass-style="liquid-glass"]')).toHaveCount(1)
+  await phone.locator('footer a[hreflang="tr"]').tap()
+  await expect(phone).toHaveURL(url('tr/' + deep.replace('/?', '?')))
   await expect(phone.locator('html')).toHaveAttribute('lang', 'tr')
   await expect(phone.locator('style[data-glass-style="liquid-glass"]')).toHaveCount(1)
-  await phone.locator('#preview').getByRole('button', { name: 'Kod', exact: true }).tap()
+  await phone.locator('#preview').getByRole('tab', { name: 'Kod', exact: true }).tap()
   await expect(phone.locator('#preview pre')).toContainText('GlassSelect')
 
   for (const lang of ['', 'tr/']) {

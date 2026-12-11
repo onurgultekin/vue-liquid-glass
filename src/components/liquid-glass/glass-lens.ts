@@ -624,10 +624,12 @@ export const GlassLens = defineComponent({
       })
     }, { flush: 'post' })
     watch(() => props.value, () => resync?.(true), { flush: 'post' })
+    // Keep initial dimensions in attributes. Vue re-applies every inline style on
+    // each selection change, while the engine only writes its CSS box on resize.
     return () => h('canvas', {
       ref: canvasRef,
       'aria-hidden': true,
-      style: { position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 },
+      style: { position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0,
     })
   },
 })

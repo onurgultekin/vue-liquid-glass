@@ -8,7 +8,7 @@ import { docsPath, LOCALES, localizedPath, siteBase, siteURL } from './src/site/
 
 const baseURL = siteBase(process.env.NUXT_APP_BASE_URL)
 const archive = name + "-" + version + ".tgz"
-const paths = ['/', '/changelog', '/sponsors', ...pages.map(p => docsPath(p.slug))]
+const paths = ['/', '/changelog', ...pages.map(p => docsPath(p.slug))]
 
 export default defineNuxtConfig({
   srcDir: 'src/',
@@ -22,7 +22,7 @@ export default defineNuxtConfig({
   app: {
     baseURL,
     head: {
-      script: [{ innerHTML: headScript(baseURL) }],
+      script: [{ innerHTML: headScript() }],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: siteURL(baseURL, '/favicon.svg') },
         { rel: 'apple-touch-icon', href: siteURL(baseURL, '/apple-touch-icon.png') },

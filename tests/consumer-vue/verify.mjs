@@ -72,6 +72,20 @@ try {
   await expect(page.getByRole('radio', { name: 'Sent' })).toBeChecked()
   await expect(page.locator('#details')).toContainText('out / 2')
   expect(await page.locator('form').evaluate(form => new FormData(form).get('mailbox'))).toBe('out')
+  // A second trip reuses the same canvas bounds. Vue must not hide them as
+  // v-model updates the selected radio, even with only the packaged stylesheet.
+  const mailbox = page.getByRole('radiogroup', { name: 'Mailbox' })
+  const lens = mailbox.locator('canvas')
+  for (const name of ['Inbox', 'Sent']) {
+    const tab = mailbox.getByRole('radio', { name })
+    await tab.click()
+    await expect(tab).toBeChecked()
+    await expect(mailbox).toHaveAttribute('data-glass-moving', '')
+    await expect(tab.locator('[data-glass-highlight]')).toHaveCSS('opacity', '0')
+    await expect(lens).toBeVisible()
+    await expect(mailbox).not.toHaveAttribute('data-glass-moving')
+    await expect(tab.locator('[data-glass-highlight]')).toHaveCSS('opacity', '1')
+  }
   const toggle = page.getByRole('button', { name: 'Toggle glass' })
   await toggle.click()
   await expect(page.locator('style[data-glass-style],canvas')).toHaveCount(0)
