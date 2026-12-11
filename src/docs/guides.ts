@@ -50,7 +50,7 @@ export const sections: Record<string, Section[]> = {
     },
     {
       title: t('Local archive option', 'Yerel arşiv seçeneği'),
-      body: t('Download the .tgz file, or build it from the checkout with npm ci and npm pack using Node.js 24.15.0 or later in the 24.x line, or Node.js 26. We tested with Node.js 26.5.0. Copy the archive into your app and run this command there.', '.tgz dosyasını indir veya bu deponun kökünde npm ci ve npm pack çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. Arşivi uygulamana kopyala ve bu komutu uygulama klasöründe çalıştır.'),
+      body: t('Download the .tgz file or build it from source. In the repository root, run `npm ci`, `npm run typecheck` and `npm pack` in that order. Use Node.js 24.15.0 or later in the 24.x line, or Node.js 26. We tested with Node.js 26.5.0. Copy the archive into your app and run this command there.', '.tgz dosyasını indir veya kaynaktan derlemek için depo kökünde sırasıyla `npm ci`, `npm run typecheck` ve `npm pack` komutlarını çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. Arşivi uygulamana kopyala ve bu komutu uygulama klasöründe çalıştır.'),
       file: 'Terminal', code: installArchive, download: true,
     },
     {
