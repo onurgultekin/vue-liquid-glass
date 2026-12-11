@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { defineAsyncComponent, ref } from 'vue'
+import {
+  GlassActionButton, GlassBadge, GlassButton, GlassCard, GlassCounter, GlassTabs,
+  type GlassActionButtonProps, type GlassTabOption,
+} from 'nuxt-vue-liquid-glass'
+import 'nuxt-vue-liquid-glass/style.css'
+
+const direction = ref<'in' | 'out'>('in')
+const options: GlassTabOption[] = [{ value: 'in', label: 'Inbox' }, { value: 'out', label: 'Sent' }]
+const active = ref(true)
+const count = ref(0)
+const publish: GlassActionButtonProps['onAction'] = async () => { count.value++ }
+const Models = defineAsyncComponent(() => import('./Models.vue'))
+const showModels = ref(false)
+</script>
+
+<template>
+  <button @click="active = !active">Toggle glass</button>
+  <section v-if="active">
+    <GlassButton @click="count++">Count</GlassButton>
+    <GlassCounter :value="count" />
+    <GlassBadge>New</GlassBadge>
+    <GlassButton as-child><a href="#details">Details</a></GlassButton>
+    <GlassActionButton :on-action="publish" success-label="Sent">Publish</GlassActionButton>
+    <form>
+      <GlassTabs v-model="direction" :options="options" name="mailbox" aria-label="Mailbox" />
+    </form>
+    <GlassCard id="details">{{ direction }} / {{ count }}</GlassCard>
+    <button @click="showModels = true">Show controls</button>
+    <Models v-if="showModels" />
+  </section>
+</template>

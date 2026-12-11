@@ -1,0 +1,31 @@
+/* Utility CSS for standalone builds. Limit normalization to kit surfaces. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components/liquid-glass";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
+@layer base {
+  :where([data-glass-host], [data-glass-control], [data-glass-popup]) {
+    position: relative;
+    isolation: isolate;
+    line-height: 1.5;
+  }
+  :where([data-glass-host], [data-glass-control], [data-glass-popup], [data-glass-host] *, [data-glass-control] *, [data-glass-popup] *) {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+  :where(button, input, select, textarea):where([data-glass-host], [data-glass-control], [data-glass-popup], [data-glass-host] *, [data-glass-control] *, [data-glass-popup] *) {
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    letter-spacing: inherit;
+    border-radius: 0;
+  }
+  :where(a[data-glass-host]) { color: inherit; text-decoration: inherit; }
+  :where([data-glass-host], [data-glass-control], [data-glass-popup]) :where(svg, canvas) {
+    display: block;
+    vertical-align: middle;
+  }
+}

@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  GlassButton, GlassSelect, GlassInput, GlassDateReel, GlassDialog, GlassDialogTrigger,
+  GlassDialogContent, GlassDialogTitle, GlassDialogDescription, GlassDialogClose, Switch,
+  type GlassSelectOption,
+} from 'nuxt-vue-liquid-glass'
+
+const count = ref(0)
+const value = ref<string | null>('low')
+const name = ref('Home')
+const enabled = ref(false)
+const open = ref(false)
+const clock = ref<string | null>('09:00')
+const options: GlassSelectOption[] = [{ value: 'low', label: 'Low' }, { value: 'high', label: 'High' }]
+</script>
+
+<template>
+  <main>
+    <GlassButton @click="count++">Increment</GlassButton>
+    <form>
+      <GlassInput v-model="name" aria-label="Project" name="project" />
+      <GlassSelect v-model="value" label="Priority" name="priority" :options="options" />
+      <Switch v-model="enabled" label="Reminder" name="reminder" />
+      <GlassDateReel v-model="clock" mode="time" name="time" :hour-cycle="24" :minute-step="5" :intro="false" />
+    </form>
+    <GlassDialog v-model:open="open">
+      <GlassDialogTrigger>Details</GlassDialogTrigger>
+      <GlassDialogContent>
+        <GlassDialogTitle>Project details</GlassDialogTitle>
+        <GlassDialogDescription>{{ name }}</GlassDialogDescription>
+        <GlassDialogClose>Done</GlassDialogClose>
+      </GlassDialogContent>
+    </GlassDialog>
+    <output>{{ count }} / {{ name }} / {{ value }} / {{ enabled }} / {{ clock }} / {{ open }}</output>
+  </main>
+</template>

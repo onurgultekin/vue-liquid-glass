@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  GlassAccordion, GlassAccordionContent, GlassAccordionItem, GlassAccordionTrigger,
+  GlassCarousel, GlassCarouselControls, GlassCarouselItem, GlassCarouselSlides,
+} from 'nuxt-vue-liquid-glass'
+
+const page = ref(1)
+const playing = ref(false)
+const open = ref<string[]>([])
+</script>
+
+<template>
+  <output id="models">{{ page }} / {{ playing }} / {{ open.join(',') }}</output>
+  <GlassAccordion v-model="open" variant="tiles">
+    <GlassAccordionItem value="overview">
+      <GlassAccordionTrigger>Overview</GlassAccordionTrigger>
+      <GlassAccordionContent>Summary</GlassAccordionContent>
+    </GlassAccordionItem>
+  </GlassAccordion>
+  <GlassCarousel v-model="page" v-model:playing="playing" :interval="5000" aria-label="Gallery">
+    <GlassCarouselSlides>
+      <GlassCarouselItem v-for="label in ['One', 'Two', 'Three']" :key="label">
+        <div style="height: 6rem">{{ label }}</div>
+      </GlassCarouselItem>
+    </GlassCarouselSlides>
+    <GlassCarouselControls />
+  </GlassCarousel>
+</template>
