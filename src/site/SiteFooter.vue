@@ -3,7 +3,7 @@ import { catalog, guides } from '../docs/content'
 import { localizedPath, LOCALE_KEY, LOCALES, REPO_URL, UPSTREAM_REPO_URL, type Locale } from './i18n'
 import { LOGO_MARK, LOGO_LETTERS } from './mark'
 import { useSite } from './useSite'
-const { ui, path, doc, link, locale } = useSite()
+const { ui, path, doc, link, resource, locale } = useSite()
 const remember = (lang: Locale) => { try { localStorage.setItem(LOCALE_KEY, lang) } catch {} }
 </script>
 
@@ -27,7 +27,7 @@ const remember = (lang: Locale) => { try { localStorage.setItem(LOCALE_KEY, lang
         <p class="pb-2 text-caption font-medium">{{ ui.docs.resources }}</p>
         <NuxtLink :to="link('/changelog')" class="link">{{ ui.changelog.title }}</NuxtLink>
         <NuxtLink :to="link('/sponsors')" class="link">{{ ui.nav.sponsors }}</NuxtLink>
-        <a :href="link('/llms.txt')" class="link">llms.txt</a>
+        <a :href="resource('/llms.txt')" class="link">llms.txt</a>
         <a :href="REPO_URL" class="link">{{ ui.nav.github }}</a>
         <a :href="UPSTREAM_REPO_URL" class="link">{{ ui.nav.upstream }}</a>
       </nav>

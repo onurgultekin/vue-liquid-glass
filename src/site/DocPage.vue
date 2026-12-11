@@ -11,9 +11,9 @@ import InlineText from './InlineText.vue'
 
 const { archive } = useRuntimeConfig().public
 const props = defineProps<{ page: Page }>()
-const { ui, locale, doc, link } = useSite()
+const { ui, locale, doc, link, resource } = useSite()
 const entry = computed(() => catalog.find(item => item.slug === props.page.slug))
-const md = computed(() => link('/docs/' + props.page.slug + '.md'))
+const md = computed(() => resource('/docs/' + props.page.slug + '.md'))
 const index = computed(() => pages.indexOf(props.page))
 const prev = computed(() => pages[index.value - 1])
 const next = computed(() => pages[index.value + 1])
@@ -75,7 +75,7 @@ const tempo = (p: ComponentPage) => p.props.some(row => row.name === 'tempo')
           <Download />
           <div class="flex flex-wrap justify-between gap-2 text-ui">
             <NuxtLink class="underline underline-offset-4" :to="doc('installation')">Vue 3 · Nuxt · {{ ui.docs.manualLink }}</NuxtLink>
-            <a :href="'/r/' + entry.slug + '.json'" class="link">{{ ui.docs.source }} (JSON) ↗</a>
+            <a :href="resource('/r/' + entry.slug + '.json')" class="link">{{ ui.docs.source }} (JSON) ↗</a>
           </div>
         </section>
         <section v-if="entry.examples.length" id="examples" class="mt-14 space-y-8">
@@ -119,7 +119,7 @@ const tempo = (p: ComponentPage) => p.props.some(row => row.name === 'tempo')
           <p class="text-muted-foreground"><InlineText :text="s.body[locale]" /></p>
           <Download v-if="s.download && archive" />
           <CodeBlock v-if="s.code" :title="s.file" :code="s.code" />
-          <a v-if="s.href" :href="s.href.startsWith('/r/') ? s.href : link(s.href)" class="font-mono text-ui underline">{{ s.href }} ↗</a>
+          <a v-if="s.href" :href="resource(s.href)" class="font-mono text-ui underline">{{ resource(s.href) }} ↗</a>
         </section>
       </template>
       <nav :aria-label="ui.docs.pagination" class="mt-14 flex justify-between gap-4 border-t border-border pt-6 text-body-sm font-medium">

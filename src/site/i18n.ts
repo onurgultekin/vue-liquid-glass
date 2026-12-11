@@ -10,3 +10,9 @@ export const ENTERED_KEY = 'liquid-glass-entered'
 export const localizedPath = (path: string, locale: Locale) =>
   locale === 'tr' ? '/tr' + (path === '/' ? '' : path) : path
 export const docsPath = (slug: string) => slug === 'introduction' ? '/docs' : '/docs/' + slug
+
+// NuxtLink adds the router base automatically. Static files and metadata need it explicitly.
+export const siteBase = (base = '/') => base.replace(/\/*$/, '/')
+export const siteURL = (base: string, path: string) => siteBase(base) + path.replace(/^\//, '')
+export const resourceURL = (base: string, path: string, locale: Locale) =>
+  siteURL(base, path.startsWith('/r/') ? path : localizedPath(path, locale))

@@ -3,8 +3,9 @@ import { posix, dirname } from 'node:path'
 import { preProcessFile } from 'typescript'
 import { catalog, pages } from '../src/docs/content.ts'
 import { install, sections } from '../src/docs/guides.ts'
-import { LOCALES, localizedPath } from '../src/site/i18n.ts'
+import { LOCALES, localizedPath, resourceURL, siteBase, siteURL } from '../src/site/i18n.ts'
 
+const baseURL = siteBase(process.env.NUXT_APP_BASE_URL)
 const { version, dependencies, peerDependencies } = JSON.parse(readFileSync('package.json', 'utf8'))
 const read = path => readFileSync(path, 'utf8')
 function output(path, body) {
@@ -35,7 +36,7 @@ function registryItem(slug, entries, description) {
   entries.forEach(visit)
   const item = { name: slug, type: 'registry:block', description, dependencies: [...deps], files: [...files.values()], license: read('LICENSE') }
   outputJSON(slug, item)
-  return { name: slug, description, dependencies: item.dependencies, href: '/r/' + slug + '.json' }
+  return { name: slug, description, dependencies: item.dependencies, href: siteURL(baseURL, '/r/' + slug + '.json') }
 }
 
 const items = catalog.map(page => registryItem(page.slug,
@@ -49,6 +50,7 @@ const bullets = items => items.map(s => '- ' + s).join('\n')
 for (const l of LOCALES) {
   const tr = l === 'tr'
   const path = url => localizedPath(url, l)
+  const resource = url => resourceURL(baseURL, url, l)
   const markdown = []
   const links = []
   for (const page of pages) {
@@ -66,17 +68,17 @@ for (const l of LOCALES) {
       for (const row of c.props) out.push('### ' + row.name + '\n\n`' + row.type + '`' +
         (row.default ? ' (' + (tr ? 'varsayılan ' : 'default ') + row.default + ')' : '') + '\n\n' + row.description[l])
       if (c.a11y) out.push('## ' + (tr ? 'Erişilebilirlik' : 'Accessibility'), c.a11y[l])
-      out.push('[JSON](/r/' + slug + '.json)')
+      out.push('[JSON](' + resource('/r/' + slug + '.json') + ')')
     } else {
       for (const s of sections[slug]) {
         out.push('## ' + s.title[l], s.body[l])
         if (s.code) out.push(code(s.file === 'Terminal' ? 'sh' : s.file.split('.').pop(), s.code))
-        if (s.href) out.push(s.href.startsWith('/r/') ? s.href : path(s.href))
+        if (s.href) out.push(resource(s.href))
       }
-      if (slug === 'introduction') out.push(bullets(catalog.map(c => '[' + c.name + '](' + path('/docs/' + c.slug + '.md') + ')')))
+      if (slug === 'introduction') out.push(bullets(catalog.map(c => '[' + c.name + '](' + resource('/docs/' + c.slug + '.md') + ')')))
     }
     const url = path('/docs/' + slug + '.md')
-    links.push('[' + (component?.name ?? page.title[l]) + '](' + url + ') — ' + page.description[l])
+    links.push('[' + (component?.name ?? page.title[l]) + '](' + siteURL(baseURL, url) + ') — ' + page.description[l])
     const body = out.join('\n\n')
     output(url, body)
     markdown.push(body)

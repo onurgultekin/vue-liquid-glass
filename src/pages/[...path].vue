@@ -6,7 +6,7 @@ import { version } from '../../package.json'
 import Landing from '../site/Landing.vue'
 import DocPage from '../site/DocPage.vue'
 
-const { ui, locale, path, link } = useSite()
+const { ui, locale, path, link, resource } = useSite()
 const page = pages.find(p => docsPath(p.slug) === path.value)
 const home = path.value === '/'
 const changelog = path.value === '/changelog'
@@ -38,7 +38,7 @@ useSeoMeta({ title, description, ogTitle: title + ' · Liquid Glass UI', ogDescr
         <h2 class="text-title font-semibold text-foreground">Vue 3 · Nuxt</h2>
         <p>{{ tr ? 'Vue bileşenleri, sunucuda oluşturulan iki dilli dokümantasyon ve indirilebilir yerel paket.' : 'Vue components, bilingual server-rendered documentation and a downloadable local package.' }}</p>
         <div class="flex gap-4">
-          <a :href="link('/changelog.md')" class="underline">Markdown</a>
+          <a :href="resource('/changelog.md')" class="underline">Markdown</a>
           <a href="https://liquidglass.onemorethink.dev/changelog" class="underline">{{ tr ? 'Orijinal sürüm notları' : 'Upstream changelog' }} ↗</a>
         </div>
       </template>

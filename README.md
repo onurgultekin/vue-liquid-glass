@@ -1,6 +1,6 @@
 # Liquid Glass UI for Vue and Nuxt
 
-[Vue and Nuxt repository](https://github.com/onurgultekin/vue-liquid-glass) · [Report an issue](https://github.com/onurgultekin/vue-liquid-glass/issues)
+[Live demos](https://onurgultekin.github.io/vue-liquid-glass/) · [Documentation](https://onurgultekin.github.io/vue-liquid-glass/docs/) · [Türkçe dokümantasyon](https://onurgultekin.github.io/vue-liquid-glass/tr/docs/) · [Repository](https://github.com/onurgultekin/vue-liquid-glass) · [Report an issue](https://github.com/onurgultekin/vue-liquid-glass/issues)
 
 A Vue 3 port of [Bilal Abdullah Gürşen’s original React project, Liquid Glass UI](https://github.com/bilalgursen/liquid-glass). The library ships ES modules, TypeScript declarations and a stylesheet. Its interactive components use Vue slots, events and `v-model`. The documentation runs on Nuxt 4 with SSR and static generation.
 
@@ -55,7 +55,7 @@ Vue 3.5+ is the peer dependency. The package installs `@ui-sdk/core` and `@ui-sd
 
 For manual dark mode set `data-theme="dark"` or `class="dark"` on an ancestor. Provide a visible backdrop, such as lines, text or opaque shapes, to reveal refraction. SSR renders the controls with CSS before the WebGL2 layer mounts. Browsers without WebGL2 retain the CSS fallback. Some effects, like a full-page sweep, also depend on browser support for view transitions.
 
-**Local archive option.** Download the `.tgz` from **Docs → Installation**, or run `npm ci` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). Copy `public/nuxt-vue-liquid-glass-0.1.0.tgz` into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
+**Local archive option.** Download the published `.tgz` from [Installation](https://onurgultekin.github.io/vue-liquid-glass/docs/installation/). To build from source, run `npm ci` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). The local build writes the archive to `public/`. Copy the archive into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
 
 ## Hızlı başlangıç
 
@@ -88,7 +88,7 @@ const kaydedildi = ref(false)
 
 Paket gerekli UI SDK bağımlılıklarını kurar ve derlenmiş stilleri içerir. Örneklerdeki ek yerleşim sınıfları için Tailwind CSS 4, simgeler için `@lucide/vue` kullanılır. Bu iki bağımlılık hazır paketi kullanırken isteğe bağlıdır. Koyu tema için bir üst öğeye `data-theme="dark"` veya `class="dark"` ekle. WebGL2 desteklenmediğinde bileşenlerin CSS görünümü korunur.
 
-**Yerel arşiv seçeneği.** **Doküman → Kurulum** sayfasından `.tgz` dosyasını indir veya bu deponun kökünde `npm ci` ve `npm run archive` çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. `public/nuxt-vue-liquid-glass-0.1.0.tgz` dosyasını uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
+**Yerel arşiv seçeneği.** [Kurulum](https://onurgultekin.github.io/vue-liquid-glass/tr/docs/installation/) sayfasından yayımlanan `.tgz` dosyasını indir. Kaynaktan derlemek için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullanarak bu deponun kökünde `npm ci` ve `npm run archive` çalıştır. Derleme, arşivi `public/` klasörüne yazar. Arşivi uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
 
 ## Development
 
@@ -110,6 +110,18 @@ Open `/docs` or `/tr/docs` on the local server. A clean development checkout lin
 | `npm run generate` | Create and verify the static site at `.output/public` |
 | `npm run build` | Production Nuxt server with prerendered public routes |
 | `npm run preview` | Serve the latest Nuxt build |
+
+### GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) publishes the English and Turkish documentation on pushes to `main` and manual runs from `main`. To build locally with the same project path, run this after `npm ci`.
+
+```sh
+NUXT_APP_BASE_URL=/vue-liquid-glass/ npm run generate
+```
+
+Serve `.output/public` at `/vue-liquid-glass/`. The local site includes an archive built from the checkout. Before deployment, the workflow replaces it with the npm release matching `package.json` and verifies its SHA-256. For each new release, update `RELEASE_SHA256` in the workflow to match the published tarball. The deployment stops if the version is unavailable or its checksum differs.
+
+### Source and verification
 
 **Source distribution.** Copy [the component folder](src/components/liquid-glass) and preserve its relative paths, [MIT license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). Install `@ui-sdk/core@0.1.0-beta.13` and `@ui-sdk/vue@0.1.0-beta.13`, configure Tailwind CSS 4 to scan the copied folder and import from the copied index. The generated `/r/index.json` links to source bundles per component, including the files they import. For guidance see [the local skill](skills/liquid-glass/SKILL.md).
 
