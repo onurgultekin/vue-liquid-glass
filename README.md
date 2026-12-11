@@ -55,7 +55,7 @@ Vue 3.5+ is the peer dependency. The package installs `@ui-sdk/core` and `@ui-sd
 
 For manual dark mode set `data-theme="dark"` or `class="dark"` on an ancestor. Provide a visible backdrop, such as lines, text or opaque shapes, to reveal refraction. SSR renders the controls with CSS before the WebGL2 layer mounts. Browsers without WebGL2 retain the CSS fallback. Some effects, like a full-page sweep, also depend on browser support for view transitions.
 
-**Local archive option.** Download the published `.tgz` from [Installation](https://onurgultekin.github.io/vue-liquid-glass/docs/installation/). To build from source, run `npm ci` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). The local build writes the archive to `public/`. Copy the archive into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
+**Local archive option.** Download the published `.tgz` from [Installation](https://onurgultekin.github.io/vue-liquid-glass/docs/installation/). To build from source, run `npm ci`, `npm run typecheck` and `npm run archive` at the root of the checkout using a supported Node.js version listed under [Development](#development). The local build writes the archive to `public/`. Copy the archive into your application and run `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` there.
 
 ## Hızlı başlangıç
 
@@ -88,7 +88,7 @@ const kaydedildi = ref(false)
 
 Paket gerekli UI SDK bağımlılıklarını kurar ve derlenmiş stilleri içerir. Örneklerdeki ek yerleşim sınıfları için Tailwind CSS 4, simgeler için `@lucide/vue` kullanılır. Bu iki bağımlılık hazır paketi kullanırken isteğe bağlıdır. Koyu tema için bir üst öğeye `data-theme="dark"` veya `class="dark"` ekle. WebGL2 desteklenmediğinde bileşenlerin CSS görünümü korunur.
 
-**Yerel arşiv seçeneği.** [Kurulum](https://onurgultekin.github.io/vue-liquid-glass/tr/docs/installation/) sayfasından yayımlanan `.tgz` dosyasını indir. Kaynaktan derlemek için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullanarak bu deponun kökünde `npm ci` ve `npm run archive` çalıştır. Derleme, arşivi `public/` klasörüne yazar. Arşivi uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
+**Yerel arşiv seçeneği.** [Kurulum](https://onurgultekin.github.io/vue-liquid-glass/tr/docs/installation/) sayfasından yayımlanan `.tgz` dosyasını indir. Kaynaktan derlemek için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullanarak bu deponun kökünde sırasıyla `npm ci`, `npm run typecheck` ve `npm run archive` çalıştır. Derleme, arşivi `public/` klasörüne yazar. Arşivi uygulamana kopyala ve uygulama klasöründe `npm install ./nuxt-vue-liquid-glass-0.1.0.tgz` çalıştır.
 
 ## Development
 
@@ -100,6 +100,8 @@ npm run dev
 ```
 
 Open `/docs` or `/tr/docs` on the local server. A clean development checkout links to the build instructions. Run `npm run archive` and restart the development server to enable direct downloads.
+
+When building directly from a fresh checkout, run `npm run typecheck` after `npm ci` and before any build, archive or generation command. This prepares the Nuxt TypeScript configuration that Vite reads during the library build.
 
 | Command | Result |
 | --- | --- |
@@ -113,9 +115,11 @@ Open `/docs` or `/tr/docs` on the local server. A clean development checkout lin
 
 ### GitHub Pages
 
-The [Pages workflow](.github/workflows/pages.yml) publishes the English and Turkish documentation on pushes to `main` and manual runs from `main`. To build locally with the same project path, run this after `npm ci`.
+The [Pages workflow](.github/workflows/pages.yml) publishes the English and Turkish documentation on pushes to `main` and manual runs from `main`. To build locally with the same project path, run these commands from the repository root.
 
 ```sh
+npm ci
+npm run typecheck
 NUXT_APP_BASE_URL=/vue-liquid-glass/ npm run generate
 ```
 
