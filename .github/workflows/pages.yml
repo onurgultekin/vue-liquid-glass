@@ -38,7 +38,7 @@ jobs:
         env:
           NUXT_APP_BASE_URL: ${{ steps.pages.outputs.base_path }}/
           # Update this digest when publishing a new package version.
-          RELEASE_SHA256: 726dd474ce266ecb7b4555f8be3a639459a0f3cca96383488c7b68bdbdb2e287
+          RELEASE_SHA256: d40cc9fd23c3499c4b57b2cadb4ad1a801d595d730ba149c9c67c54b9b19133e
         run: |
           npm run generate
 

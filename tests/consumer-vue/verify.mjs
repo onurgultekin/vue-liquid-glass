@@ -5,6 +5,7 @@ import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 import { preview } from 'vite'
+import { checkWorkspace } from './workspace.mjs'
 
 // Build with the consumer's dependencies, outside of the source tree and its node_modules.
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -42,6 +43,7 @@ try {
   }))
   copyFileSync(new URL('App.vue.fixture', import.meta.url), join(app, 'App.vue'))
   copyFileSync(new URL('Models.vue.fixture', import.meta.url), join(app, 'Models.vue'))
+  copyFileSync(new URL('Workspace.vue.fixture', import.meta.url), join(app, 'Workspace.vue'))
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'])
   for (const pkg of ['nuxt', 'tailwindcss', 'react', 'react-dom']) {
     expect(existsSync(join(app, 'node_modules', pkg))).toBe(false)
@@ -54,7 +56,7 @@ try {
   run(process.execPath, ['measure.mjs'])
   server = await preview({ root: app, configFile: false, preview: { host: '127.0.0.1', port: 0 } })
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
-  const page = await browser.newPage()
+  const page = await browser.newPage({ hasTouch: true })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(server.resolvedUrls.local[0])
@@ -100,8 +102,9 @@ try {
   await expect(models).toHaveText('2 / false / overview')
   await page.getByRole('button', { name: 'Start slide rotation' }).click()
   await expect(models).toHaveText('2 / true / overview')
+  await checkWorkspace(page)
   expect(errors).toEqual([])
-  console.log(basename(archive), 'passed plain Vue', version('vue'), 'type, production build and browser checks.')
+  console.log(basename(archive), 'passed plain Vue', version('vue'), 'type, production build, WebGL2 and fallback checks.')
 } finally {
   await browser?.close()
   await server?.close()

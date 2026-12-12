@@ -5,6 +5,7 @@ import {
   type GlassActionButtonProps, type GlassTabOption,
 } from 'nuxt-vue-liquid-glass'
 import 'nuxt-vue-liquid-glass/style.css'
+import Workspace from './Workspace.vue'
 
 const direction = ref<'in' | 'out'>('in')
 const options: GlassTabOption[] = [{ value: 'in', label: 'Inbox' }, { value: 'out', label: 'Sent' }]
@@ -29,5 +30,6 @@ const showModels = ref(false)
     <GlassCard id="details">{{ direction }} / {{ count }}</GlassCard>
     <button @click="showModels = true">Show controls</button>
     <Models v-if="showModels" />
+    <Workspace />
   </section>
 </template>

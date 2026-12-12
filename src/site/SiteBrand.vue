@@ -16,7 +16,7 @@ const { baseURL } = useRuntimeConfig().app
       <span :class="{ 'mb-4': !footer }">Liquid Glass</span>
     </NuxtLink>
     <NuxtLink v-if="!footer" :to="link('/changelog')" class="link absolute bottom-0 left-11 rounded-sm text-micro leading-4">
-      Vue 3 · v{{ version }}
+      <span :class="{ 'hidden min-[380px]:inline': version.includes('-') }">Vue 3 · </span>v{{ version }}
     </NuxtLink>
   </div>
 </template>

@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
+import { checkWorkspace } from '../consumer-vue/workspace.mjs'
 
 // Install the same archive the docs offer, outside the checkout. No source aliases or Tailwind.
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -27,9 +28,10 @@ try {
     dependencies: { ...versions(['nuxt', 'vue', 'vue-router']), [pkg.name]: 'file:./kit.tgz' },
     devDependencies: versions(['typescript', 'vue-tsc', '@types/node']),
   }))
-  write('nuxt.config.ts', "export default defineNuxtConfig({ compatibilityDate: '2025-07-15', devtools: { enabled: false }, css: ['nuxt-vue-liquid-glass/style.css'] })")
+  write('nuxt.config.ts', "export default defineNuxtConfig({ compatibilityDate: '2025-07-15', typescript: { strict: true }, devtools: { enabled: false }, css: ['nuxt-vue-liquid-glass/style.css'] })")
   write('tsconfig.json', JSON.stringify({ files: [], references: ['app', 'server', 'shared', 'node'].map(name => ({ path: './.nuxt/tsconfig.' + name + '.json' })) }))
   copyFileSync(new URL('app.vue.fixture', import.meta.url), join(app, 'app.vue'))
+  copyFileSync(new URL('../consumer-vue/Workspace.vue.fixture', import.meta.url), join(app, 'Workspace.vue'))
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-offline'])
   for (const name of ['tailwindcss', 'react', 'react-dom']) expect(existsSync(join(app, 'node_modules', name))).toBe(false)
   run(nuxt, ['typecheck'])
@@ -52,8 +54,15 @@ try {
   const html = await response.text()
   expect(html).toContain('data-glass-host')
   expect(html).toContain('0 / Home / low / false / 09:00 / false')
+  for (const marker of [
+    'data-glass-navbar', 'data-glass-dock', 'role="progressbar"', 'Sync your files', 'Settings', 'data-fab-trigger',
+    'data-glass-island="music"', 'data-glass-media-player', 'First take', 'data-glass-magnifier',
+    'data-glass-toolbar-target="clip"', 'data-glass-pull="idle"', 'data-glass-number-pad="decimal"',
+  ]) {
+    expect(html).toContain(marker)
+  }
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
-  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  const page = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', entry => {
@@ -72,18 +81,20 @@ try {
   await expect(page.getByRole('option', { name: 'High' })).toBeVisible()
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
-  await expect(page.locator('output')).toHaveText('1 / Weekend / high / true / 09:05 / false')
+  const summary = page.locator('main > output')
+  await expect(summary).toHaveText('1 / Weekend / high / true / 09:05 / false')
   const data = await page.locator('form').evaluate(form => Object.fromEntries(new FormData(form)))
   expect(data).toMatchObject({ project: 'Weekend', priority: 'high', time: '09:05' })
   expect(data).toHaveProperty('reminder')
   await page.getByRole('button', { name: 'Details' }).click()
   await expect(page.getByRole('dialog', { name: 'Project details' })).toBeVisible()
-  await expect(page.locator('output')).toHaveText('1 / Weekend / high / true / 09:05 / true')
+  await expect(summary).toHaveText('1 / Weekend / high / true / 09:05 / true')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
-  await expect(page.locator('output')).toHaveText('1 / Weekend / high / true / 09:05 / false')
+  await expect(summary).toHaveText('1 / Weekend / high / true / 09:05 / false')
+  await checkWorkspace(page)
   expect(errors).toEqual([])
-  console.log(archive, 'passed Nuxt', versions(['nuxt']).nuxt, 'type, build, SSR, hydration, keyboard and form checks.')
+  console.log(archive, 'passed Nuxt', versions(['nuxt']).nuxt, 'type, build, SSR, hydration, keyboard, form, WebGL2 and fallback checks.')
 } finally {
   await browser?.close()
   if (server && server.exitCode === null) {

@@ -1,8 +1,14 @@
 import pkg from '../../package.json' with { type: 'json' }
 import type { L } from '../site/i18n'
 const t = (en: string, tr: string): L => ({ en, tr })
-export const install = `npm install ${pkg.name}@${pkg.version}`
-export const installArchive = `npm install ./${pkg.name}-${pkg.version}.tgz`
+export const isPreview = pkg.version.includes('-preview.')
+export const archiveName = `${pkg.name}-${pkg.version}.tgz`
+const installArchive = `npm install ./${archiveName}`
+export const install = isPreview ? installArchive : `npm install ${pkg.name}@${pkg.version}`
+export const previewInstall = t(
+  'This local preview is not on npm. Put the .tgz file in your Vue or Nuxt project root and run the command there.',
+  'Bu yerel önizleme npm’de yayımlanmadı. .tgz dosyasını Vue veya Nuxt projenin kök dizinine kopyala ve komutu orada çalıştır.',
+)
 export const usage = `<script setup lang="ts">
 import { ref } from 'vue'
 import { GlassButton, GlassTabs } from 'nuxt-vue-liquid-glass'
@@ -34,9 +40,12 @@ export const sections: Record<string, Section[]> = {
   ],
   installation: [
     {
-      title: t('Install with npm', 'npm ile kur'),
-      body: t('Nuxt is optional. Run this command in your Vue 3.5+ or Nuxt app. The package includes its own utility CSS. The examples also use Tailwind CSS 4 for layout and @lucide/vue for icons.', 'Vue 3.5+ ile paketi kullanmak için Nuxt gerekmez. Bu komutu Vue veya Nuxt uygulamanda çalıştır. Pakette bileşenlerin kendi stilleri bulunur. Örneklerdeki ek yerleşim ve simgeler için Tailwind CSS 4 ve @lucide/vue kullanılır.'),
-      file: 'Terminal', code: install,
+      title: isPreview ? t('Install the local preview', 'Yerel önizlemeyi kur') : t('Install with npm', 'npm ile kur'),
+      body: t(
+        (isPreview ? previewInstall.en : 'Run this command in your app.') + ' The package requires Vue 3.5+ and includes its own utility CSS. Nuxt is optional. The examples also use Tailwind CSS 4 for layout and @lucide/vue for icons.',
+        (isPreview ? previewInstall.tr : 'Bu komutu uygulamanda çalıştır.') + ' Paket Vue 3.5+ gerektirir ve kendi stillerini içerir. Nuxt isteğe bağlıdır. Örneklerdeki ek yerleşim ve simgeler için Tailwind CSS 4 ve @lucide/vue kullanılır.',
+      ),
+      file: 'Terminal', code: install, download: isPreview,
     },
     {
       title: t('First component', 'İlk bileşen'),
@@ -49,9 +58,9 @@ export const sections: Record<string, Section[]> = {
       file: 'nuxt.config.ts', code: "export default defineNuxtConfig({\n  css: ['nuxt-vue-liquid-glass/style.css'],\n})",
     },
     {
-      title: t('Local archive option', 'Yerel arşiv seçeneği'),
-      body: t('Download the .tgz file or build it from source. In the repository root, run `npm ci`, `npm run typecheck` and `npm pack` in that order. Use Node.js 24.15.0 or later in the 24.x line, or Node.js 26. We tested with Node.js 26.5.0. Copy the archive into your app and run this command there.', '.tgz dosyasını indir veya kaynaktan derlemek için depo kökünde sırasıyla `npm ci`, `npm run typecheck` ve `npm pack` komutlarını çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. Arşivi uygulamana kopyala ve bu komutu uygulama klasöründe çalıştır.'),
-      file: 'Terminal', code: installArchive, download: true,
+      title: isPreview ? t('Build the archive from source', 'Arşivi kaynaktan oluştur') : t('Local archive option', 'Yerel arşiv seçeneği'),
+      body: t('To build the .tgz file yourself, run `npm ci`, `npm run typecheck` and `npm pack` in that order at the repository root. Use Node.js 24.15.0 or later in the 24.x line, or Node.js 26. We tested with Node.js 26.5.0. Copy the archive into your app before installing it.', '.tgz dosyasını kendin oluşturmak için depo kökünde sırasıyla `npm ci`, `npm run typecheck` ve `npm pack` komutlarını çalıştır. Kaynaktan derleme için Node.js 24 serisinde 24.15.0 veya üzerini ya da Node.js 26 kullan. Bu sürümü Node.js 26.5.0 ile test ettik. Kurulumdan önce arşivi uygulamana kopyala.'),
+      file: 'Terminal', code: isPreview ? undefined : installArchive, download: !isPreview,
     },
     {
       title: t('Copy the source', 'Kaynağı kopyala'),

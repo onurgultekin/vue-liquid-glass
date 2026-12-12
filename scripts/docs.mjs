@@ -1,12 +1,15 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { posix, dirname } from 'node:path'
 import { preProcessFile } from 'typescript'
 import { catalog, pages } from '../src/docs/content.ts'
-import { install, sections } from '../src/docs/guides.ts'
+import { archiveName, install, isPreview, previewInstall, sections } from '../src/docs/guides.ts'
 import { releases } from '../src/docs/changelog.ts'
 import { LOCALES, localizedPath, resourceURL, siteBase, siteURL } from '../src/site/i18n.ts'
 
 const baseURL = siteBase(process.env.NUXT_APP_BASE_URL)
+const previewDownload = isPreview && existsSync('public/' + archiveName)
+  ? '[' + archiveName + '](' + siteURL(baseURL, '/' + archiveName) + ')'
+  : ''
 const { version, dependencies, peerDependencies } = JSON.parse(readFileSync('package.json', 'utf8'))
 const read = path => readFileSync(path, 'utf8')
 function output(path, body) {
@@ -60,7 +63,10 @@ for (const l of LOCALES) {
     const out = ['# ' + page.title[l], page.description[l]]
     if (component) {
       const c = component
-      out.push('## ' + c.name, c.signature[l], code('sh', install),
+      out.push('## ' + c.name, c.signature[l])
+      if (isPreview) out.push(previewInstall[l])
+      if (previewDownload) out.push(previewDownload)
+      out.push(code('sh', install),
         code('ts', "import 'nuxt-vue-liquid-glass/style.css'"),
         demo(c.hero), '## ' + (tr ? 'Kullanım' : 'When to use'), bullets(c.use.map(x => x[l])),
         '## ' + (tr ? 'Alternatifler' : 'Alternatives'), bullets(c.avoid.map(x => x[l])))
@@ -73,6 +79,7 @@ for (const l of LOCALES) {
     } else {
       for (const s of sections[slug]) {
         out.push('## ' + s.title[l], s.body[l])
+        if (s.download && previewDownload) out.push(previewDownload)
         if (s.code) out.push(code(s.file === 'Terminal' ? 'sh' : s.file.split('.').pop(), s.code))
         if (s.href) out.push(resource(s.href))
       }

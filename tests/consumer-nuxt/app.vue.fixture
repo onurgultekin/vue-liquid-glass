@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import Workspace from './Workspace.vue'
 import {
   GlassButton, GlassSelect, GlassInput, GlassDateReel, GlassDialog, GlassDialogTrigger,
   GlassDialogContent, GlassDialogTitle, GlassDialogDescription, GlassDialogClose, Switch,
@@ -33,5 +34,6 @@ const options: GlassSelectOption[] = [{ value: 'low', label: 'Low' }, { value: '
       </GlassDialogContent>
     </GlassDialog>
     <output>{{ count }} / {{ name }} / {{ value }} / {{ enabled }} / {{ clock }} / {{ open }}</output>
+    <Workspace />
   </main>
 </template>

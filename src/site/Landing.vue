@@ -4,7 +4,7 @@ import { ArrowRight } from '@lucide/vue'
 import { GlassSlideToConfirm } from '../components/liquid-glass/glass-slide-to-confirm'
 import { SWEEP, pullPage, sweepFrom, sweepPage } from '../components/liquid-glass/glass-sweep'
 import { catalog } from '../docs/content'
-import { usage, install } from '../docs/guides'
+import { usage, install, isPreview, previewInstall } from '../docs/guides'
 import CodeBlock from './CodeBlock.vue'
 import { LANDING_TURN } from './landing-turn'
 import { ENTERED_KEY } from './i18n'
@@ -85,7 +85,7 @@ async function openDocs() {
       <div class="frame divided p-3">
         <div class="rounded-[28px] bg-linear-to-b from-background to-muted px-5 pt-24 pb-16 md:px-12">
           <h2 class="page-title text-center">{{ ui.install.title }}</h2>
-          <p class="mx-auto mt-4 max-w-[46ch] text-center text-lead text-pretty text-muted-foreground">{{ ui.install.description }}</p>
+          <p class="mx-auto mt-4 max-w-[46ch] text-center text-lead text-pretty text-muted-foreground">{{ isPreview ? previewInstall[locale] : ui.install.description }}</p>
           <div class="mx-auto mt-14 grid max-w-[1040px] gap-5 md:grid-cols-[5fr_6fr] md:items-start">
             <div class="min-w-0">
               <CodeBlock :code="install" title="Terminal" />

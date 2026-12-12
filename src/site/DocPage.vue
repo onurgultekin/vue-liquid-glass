@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft, ArrowRight, FileText } from '@lucide/vue'
 import { catalog, pages, type ComponentPage, type Page } from '../docs/content'
-import { sections, install } from '../docs/guides'
+import { sections, install, isPreview, previewInstall } from '../docs/guides'
 import { useSite } from './useSite'
 import Preview from './Preview.vue'
 import CopyButton from './CopyButton.vue'
@@ -68,7 +68,10 @@ const tempo = (p: ComponentPage) => p.props.some(row => row.name === 'tempo')
         </div>
         <section id="installation" class="mt-12 space-y-4">
           <h2 class="text-title font-semibold">{{ ui.docs.install }}</h2>
-          <p class="text-muted-foreground">{{ tr ? 'Paketi npm ile kur ve nuxt-vue-liquid-glass/style.css dosyasını bir kez içe aktar.' : 'Install with npm and import nuxt-vue-liquid-glass/style.css once.' }}</p>
+          <p class="text-muted-foreground">
+            {{ isPreview ? previewInstall[locale] : '' }}
+            {{ tr ? 'Kurulumdan sonra nuxt-vue-liquid-glass/style.css dosyasını bir kez içe aktar.' : 'After installation, import nuxt-vue-liquid-glass/style.css once.' }}
+          </p>
           <CodeBlock title="Terminal" :code="install" />
           <Download />
           <div class="flex flex-wrap justify-between gap-2 text-ui">

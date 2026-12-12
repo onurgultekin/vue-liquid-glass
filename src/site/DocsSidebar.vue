@@ -37,10 +37,12 @@ onBeforeUnmount(() => {
         <a :href="resource('/llms.txt')" class="sidebar-link font-mono text-caption">llms.txt</a>
       </div>
     </nav>
-    <NuxtLink :to="link('/changelog')" class="mt-4 flex h-9 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-ui font-medium transition-colors hover:bg-muted">
+    <NuxtLink :to="link('/changelog')" class="mt-4 flex min-h-9 shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-1.5 text-ui font-medium transition-colors hover:bg-muted">
       <span class="size-1.5 rounded-full bg-kind-new" />
-      {{ ui.nav.whatsNew }}
-      <span class="ml-auto font-mono text-micro text-muted-foreground">v{{ version }}</span>
+      <span class="flex min-w-0 grow flex-wrap items-center justify-between gap-x-2 whitespace-nowrap">
+        {{ ui.nav.whatsNew }}
+        <span class="font-mono text-micro text-muted-foreground">v{{ version }}</span>
+      </span>
       <ChevronRight :size="12" />
     </NuxtLink>
   </aside>

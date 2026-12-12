@@ -6,6 +6,39 @@ export const releases: { version: string; changes: L[] }[] = [
     version: pkg.version,
     changes: [
       {
+        en: 'Explore 12 new components with 36 live examples. Each example includes the Vue source code.',
+        tr: '12 yeni bileşeni 36 canlı örnekle keşfet. Her örneğin Vue kaynak kodunu da inceleyebilirsin.',
+      },
+      {
+        en: 'GlassDynamicIsland expands to show a notification, music controls or progress. GlassMediaPlayer takes its colours from the album cover and keeps playing when you collapse it.',
+        tr: 'GlassDynamicIsland genişleyerek bildirimleri, müzik kontrollerini veya ilerlemeyi gösterir. GlassMediaPlayer renklerini albüm kapağından alır ve küçülttüğünde de müziği çalmaya devam eder.',
+      },
+      {
+        en: 'GlassMagnifier zooms in on details under your pointer or finger. GlassFloatingToolbar opens next to the text or object you select.',
+        tr: 'GlassMagnifier imlecinin veya parmağının altındaki ayrıntıları büyütür. GlassFloatingToolbar seçtiğin metnin veya nesnenin yanında açılır.',
+      },
+      {
+        en: 'GlassPullToRefresh lets you refresh a list by pulling down or tapping a button. GlassNumberPad supports PINs, whole numbers and decimals.',
+        tr: 'GlassPullToRefresh ile listeyi aşağı çekerek veya düğmeye dokunarak yenileyebilirsin. GlassNumberPad ile PIN, tam sayı ve ondalık sayı girebilirsin.',
+      },
+      {
+        en: 'GlassDock lets you drag between destinations. GlassNavbar shrinks as you scroll.',
+        tr: 'GlassDock ile simgeler arasında sürükleyerek sayfa seçebilirsin. GlassNavbar sayfayı kaydırdıkça küçülür.',
+      },
+      {
+        en: 'GlassBottomSheet opens a panel from the bottom of the screen. GlassFAB puts a floating action button within reach.',
+        tr: 'GlassBottomSheet ekranın altından bir panel açar. GlassFAB sık kullanılan işlemler için yüzen bir düğme sunar.',
+      },
+      {
+        en: 'GlassProgress shows progress as a bar or ring. GlassTooltip shows a hint on hover or keyboard focus.',
+        tr: 'GlassProgress ilerlemeyi çubuk veya halka olarak gösterir. GlassTooltip imleci bir öğenin üzerine getirdiğinde veya klavyeyle odaklandığında ipucu gösterir.',
+      },
+    ],
+  },
+  {
+    version: '0.1.1',
+    changes: [
+      {
         en: 'Tabs, Slide to Confirm, Badge and other glass surfaces keep their canvas dimensions when Vue updates the view.',
         tr: 'Tabs, Slide to Confirm, Badge ve diğer cam yüzeyler, Vue görünümü güncellediğinde tuval ölçülerini koruyor.',
       },

@@ -3,6 +3,7 @@ import { docsPath } from '../site/i18n'
 import { useSite } from '../site/useSite'
 import { pages } from '../docs/content'
 import { releases } from '../docs/changelog'
+import { isPreview } from '../docs/guides'
 import Landing from '../site/Landing.vue'
 import DocPage from '../site/DocPage.vue'
 
@@ -27,8 +28,8 @@ useSeoMeta({ title, description, ogTitle: title + ' · Liquid Glass UI', ogDescr
       <h1 class="page-title text-foreground">{{ title }}</h1>
       <template v-if="changelog">
         <section v-for="(release, i) in releases" :key="release.version" class="space-y-3 border-t border-border py-6">
-          <h2 class="flex items-center gap-3 text-title font-semibold text-foreground">
-            v{{ release.version }} <span v-if="i === 0" class="rounded-full bg-muted px-2 py-0.5 text-caption font-medium">{{ ui.changelog.latest }}</span>
+          <h2 class="flex flex-wrap items-center gap-3 text-title font-semibold text-foreground">
+            v{{ release.version }} <span v-if="i === 0" class="rounded-full bg-muted px-2 py-0.5 text-caption font-medium">{{ isPreview ? ui.code.preview : ui.changelog.latest }}</span>
           </h2>
           <ul class="list-disc space-y-2 pl-5">
             <li v-for="change of release.changes" :key="change.en">{{ change[locale] }}</li>

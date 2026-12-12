@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  GlassBottomSheet, GlassDock, GlassFAB, GlassNavbar, GlassProgress,
+  GlassTooltip, GlassTooltipContent, GlassTooltipShortcut, GlassTooltipTrigger,
+  GlassDynamicIsland, GlassFloatingToolbar, GlassMagnifier, GlassMediaPlayer,
+  GlassNumberPad, GlassPullToRefresh,
+  type GlassDockItem, type GlassFABAction,
+  type GlassDynamicIslandProps, type GlassFloatingToolbarItem, type GlassFloatingToolbarProps,
+  type GlassMagnifierProps, type GlassMediaTrack, type GlassNumberPadProps, type GlassPullToRefreshProps,
+} from 'nuxt-vue-liquid-glass'
+
+const destinations: GlassDockItem[] = [
+  { value: 'files', label: 'Files' }, { value: 'photos', label: 'Photos' },
+]
+const actions: GlassFABAction[] = [
+  { value: 'add', label: 'Add file' }, { value: 'sync', label: 'Sync now' },
+]
+const destination = ref('files')
+const expanded = ref(false)
+const action = ref('')
+const settings = ref(false)
+const point = ref(0.5)
+
+const activity = { mode: 'music', title: 'Studio session' } satisfies GlassDynamicIslandProps
+const revealed = ref(false)
+const playing = ref(false)
+
+// Four seconds of silent mono PCM. An inline URL keeps native seeking independent
+// of whether the consumer's static file server supports HTTP byte ranges.
+function silentWav() {
+  const rate = 8000
+  const wav = new Uint8Array(44 + 4 * rate)
+  const header = new DataView(wav.buffer)
+  const encoder = new TextEncoder()
+  wav.set(encoder.encode('RIFF'))
+  header.setUint32(4, wav.length - 8, true)
+  wav.set(encoder.encode('WAVEfmt '), 8)
+  header.setUint32(16, 16, true)
+  header.setUint16(20, 1, true)
+  header.setUint16(22, 1, true)
+  header.setUint32(24, rate, true)
+  header.setUint32(28, rate, true)
+  header.setUint16(32, 1, true)
+  header.setUint16(34, 8, true)
+  wav.set(encoder.encode('data'), 36)
+  header.setUint32(40, wav.length - 44, true)
+  wav.fill(128, 44)
+  return 'data:audio/wav;base64,' + btoa(String.fromCharCode(...wav))
+}
+const src = silentWav()
+const tracks: GlassMediaTrack[] = [
+  { title: 'First take', src }, { title: 'Second take', src },
+]
+const track = ref(0)
+const playerOpen = ref(false)
+const lens = { size: 96, zoom: 2 } satisfies GlassMagnifierProps
+const tools: GlassFloatingToolbarItem[] = [
+  { value: 'move', label: 'Move' }, { value: 'copy', label: 'Copy' },
+]
+const edit = ref('')
+const applyEdit: GlassFloatingToolbarProps['onAction'] = (value, context) => {
+  if (context.type === 'object') edit.value = value + ' ' + context.value
+}
+const revision = ref(0)
+const refresh: GlassPullToRefreshProps['onRefresh'] = async signal => {
+  if (!signal.aborted) revision.value++
+}
+const duration = ref('')
+const saved = ref('')
+const save: GlassNumberPadProps['onSubmit'] = value => { saved.value = value }
+</script>
+
+<template>
+  <section id="workspace">
+    <GlassNavbar aria-label="Workspace" menu-label="Sections">
+      <template #brand>Studio</template>
+      <a href="#sync">Transfers</a>
+    </GlassNavbar>
+    <GlassDock v-model="destination" aria-label="Library" :items="destinations" />
+    <GlassProgress id="sync" label="Upload" :value="action === 'sync' ? 100 : 25" show-value />
+    <GlassTooltip>
+      <GlassTooltipTrigger>Help</GlassTooltipTrigger>
+      <GlassTooltipContent>Sync your files <GlassTooltipShortcut>S</GlassTooltipShortcut></GlassTooltipContent>
+    </GlassTooltip>
+    <GlassBottomSheet v-model:open="settings" v-model:snap-point="point" title="Sync options" :snap-points="[0.5, 0.9]">
+      <template #trigger><button>Settings</button></template>
+      <p>{{ destination }} · {{ point }}</p>
+    </GlassBottomSheet>
+    <div>
+      <GlassFAB v-model="expanded" aria-label="Create" direction="right" :actions="actions" @select="action = $event" />
+    </div>
+    <GlassDynamicIsland v-bind="activity" v-model:expanded="revealed" v-model:playing="playing" />
+    <GlassMediaPlayer v-model:index="track" v-model:expanded="playerOpen" :tracks="tracks" />
+    <GlassMagnifier aria-label="Proof" v-bind="lens">
+      <div style="display: grid; align-items: center; height: 128px; background: white">
+        <div style="height: 8px; background: red"></div>
+      </div>
+    </GlassMagnifier>
+    <GlassFloatingToolbar v-slot="{ trigger }" mode="object" aria-label="Edit" :items="tools" @action="applyEdit">
+      <button v-bind="trigger('clip')">Clip</button>
+    </GlassFloatingToolbar>
+    <p id="edit">{{ edit }}</p>
+    <GlassPullToRefresh aria-label="Versions" :on-refresh="refresh">
+      <p>Revision {{ revision }}</p>
+    </GlassPullToRefresh>
+    <GlassNumberPad v-model="duration" mode="decimal" decimal-separator="," aria-label="Duration" submit-label="Save duration" @submit="save" />
+    <p id="saved">{{ saved }}</p>
+  </section>
+</template>
